@@ -1,4 +1,5 @@
 class CoursesController < ApplicationController
+  skip_before_action :authenticate_user!, only: :index
   def index
     @courses = Course.listed.includes(steps: [:lessons, :assessments]).to_a
   end

@@ -7,7 +7,7 @@ class AllInMailer < ApplicationMailer
     mail to: user.email, subject: "Welcome to All In, #{user.first_name}"
   end
 
-  # stage: "7d" … "12m". Tailored when they've finished Intro (strengths, serve fits, growth areas).
+  # stage: a ReminderSchedule key ("7d", "14d", "1m", …). Tailored when they've finished Intro (strengths, serve fits, growth areas).
   def reminder(user, stage)
     @user  = user
     @stage = stage

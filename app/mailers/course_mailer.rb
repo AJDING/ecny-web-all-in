@@ -14,6 +14,7 @@ class CourseMailer < ApplicationMailer
     @course = enrollment.course
     @stage  = stage
     @copy   = ReminderCopy.course(stage)
+    @early  = (ReminderSchedule.find(stage)&.duration || 1.month) < 1.month
     @pathway = @course.pathway_for(@user)
     @next    = @pathway.next_step if @pathway.seeded?
     @cta_url = app_url("/courses/#{@course.slug}")

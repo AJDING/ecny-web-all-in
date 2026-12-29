@@ -5,7 +5,7 @@
   You're <strong><%= @pathway.percent %>%</strong> of the way through.
   <% if @next %><br>Next up: Step <%= @next[:step].ordinal_word %> — <%= @next[:step].title %><% if @next[:lesson] %>: "<%= @next[:lesson].title %>"<% elsif @next[:assessment] %>: <%= @next[:assessment].title %><% end %>.<% end %>
 </td></tr></table>
-<% unless %w[7d 14d].include?(@stage) %>
+<% unless @early %>
   <% if @course.summary.present? %><p style="margin:0 0 16px;"><%= @course.summary %></p><% end %>
   <% if @course.intro? %><p style="margin:0 0 16px;">At the end is our monthly All In Sunday Gathering, where we move from information to relationship — meeting our pastors and leaders, praying together, and helping you find your next steps in the life of Encounter.</p><% end %>
 <% end %>

@@ -3,7 +3,6 @@ class User < ApplicationRecord
   # below so nobody is blocked from starting All In, but changing your email requires clicking a
   # link sent to the new address before it takes effect.
   devise :database_authenticatable, :registerable, :recoverable, :rememberable, :validatable, :confirmable
-  before_create :skip_confirmation!
 
   has_many :lesson_completions, dependent: :destroy
   has_many :completed_lessons, through: :lesson_completions, source: :lesson
@@ -16,7 +15,6 @@ class User < ApplicationRecord
   has_many :admin_notes, dependent: :delete_all                                            # notes about this person
   has_many :authored_admin_notes, class_name: "AdminNote", foreign_key: :author_id, dependent: :nullify
 
-  after_create_commit :send_welcome_email
 
   validates :first_name, :last_name, presence: true
   normalizes :first_name, :last_name, with: ->(v) { v.strip }
@@ -36,6 +34,18 @@ class User < ApplicationRecord
 
   def send_password_change_link
     send_reset_password_instructions
+  end
+
+  # New-account links last 3 days; email-change links keep the short window in config/initializers/devise.rb.
+  def confirmation_period_expired?
+    window = pending_reconfirmation? ? self.class.confirm_within : NEW_ACCOUNT_CONFIRM_WITHIN
+    confirmation_sent_at.present? && Time.now.utc > confirmation_sent_at.utc + window
+  end
+  NEW_ACCOUNT_CONFIRM_WITHIN = 3.days
+
+  # Devise hook. Welcome email goes out when a NEW account is confirmed (not on an email change).
+  def after_confirmation
+    send_welcome_email if confirmed_at_before_last_save.nil?
   end
 
   private

@@ -1,0 +1,10 @@
+<%# Login / Register / password / confirmation forms, in a popup over the page (background blurred).
+    The forms load into the "auth" frame; flash[:auth] opens it automatically (e.g. a link from an email). %>
+<dialog id="auth-modal" data-auth-modal-target="dialog" data-action="click->auth-modal#backdrop close->auth-modal#closed"
+        data-auto-open="<%= flash[:auth] %>"
+        class="w-[min(94vw,30rem)] max-h-[92vh] overflow-y-auto rounded-2xl border border-line bg-deep p-0 text-ink shadow-2xl backdrop:bg-deep/50 backdrop:backdrop-blur-md">
+  <button type="button" class="absolute right-3 top-3 z-10 h-9 w-9 rounded-full text-mute hover:bg-panel hover:text-ink" data-action="auth-modal#close" aria-label="Close">✕</button>
+  <turbo-frame id="auth" data-auth-modal-target="frame">
+    <div class="p-10 text-center text-sm text-mute">Loading…</div>
+  </turbo-frame>
+</dialog>

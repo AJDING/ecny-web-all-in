@@ -5,14 +5,9 @@
 #   account — no visits to All In at all; generic, or tailored to their results if Intro is complete.
 # People with a course in progress get the course track instead of the account track.
 #
-# Stages are measured from the last activity ("anchor"). Only the highest stage reached is sent, once
+# Stages (Admin → Settings → Reminder emails) are measured from the last activity ("anchor"). Only the highest stage reached is sent, once
 # per anchor; when the person comes back, the anchor moves and the sequence starts again at 7 days.
 class InactivityReminders
-  STAGES = [
-    ["7d", 7.days], ["14d", 14.days], ["1m", 1.month], ["2m", 2.months], ["4m", 4.months],
-    ["6m", 6.months], ["9m", 9.months], ["11m", 11.months], ["12m", 12.months]
-  ].freeze
-
   def self.run!(now: Time.current, dry_run: false) = new(now: now, dry_run: dry_run).run
 
   def initialize(now:, dry_run:)
@@ -40,7 +35,8 @@ class InactivityReminders
   private
 
   def due_stage(anchor)
-    STAGES.select { |_, wait| anchor + wait <= @now }.last&.first
+    @stages ||= ReminderSchedule.stages   # editable in Admin → Settings
+    @stages.select { |st| anchor + st.duration <= @now }.last&.key
   end
 
   def course_reminder(user, enrollment)

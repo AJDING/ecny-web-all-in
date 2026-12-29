@@ -345,6 +345,7 @@ admin = User.find_or_initialize_by(email: admin_email)
 if admin.new_record?
   password = ENV.fetch("ADMIN_PASSWORD") { Rails.env.production? ? SecureRandom.base58(16) : "changeme-now" }
   admin.assign_attributes(first_name: "All In", last_name: "Admin", password: password, admin: true)
+  admin.skip_confirmation!
   admin.save!
   puts "  Created admin #{admin_email} with password: #{password}  <-- change this after first sign-in"
 else

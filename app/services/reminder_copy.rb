@@ -43,6 +43,20 @@ module ReminderCopy
                opener:  ->(u, c) { "It's been exactly a year since your last step in #{c.title}. This is the last reminder we'll send about it — the course stays open whenever you're ready." } }
   }.freeze
 
-  def self.account(stage) = ACCOUNT.fetch(stage)
-  def self.course(stage)  = COURSE.fetch(stage)
+  # Stages added in Admin → Settings that have no hand-written wording get a warm generic version.
+  def self.account(stage)
+    ACCOUNT.fetch(stage) do
+      label = ReminderSchedule.find(stage)&.label || "a while"
+      { subject: ->(u) { "#{u.first_name}, it's been #{label} — your place is still here" },
+        opener:  ->(u) { "It's been #{label} since you were last on All In, and we wanted you to know you're still on our hearts." } }
+    end
+  end
+
+  def self.course(stage)
+    COURSE.fetch(stage) do
+      label = ReminderSchedule.find(stage)&.label || "a while"
+      { subject: ->(u, c) { "It's been #{label} — continue #{c.title}" },
+        opener:  ->(u, c) { "It's been #{label} since your last step in #{c.title}. Your progress is saved right where you left it." } }
+    end
+  end
 end

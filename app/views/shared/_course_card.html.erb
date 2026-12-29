@@ -1,5 +1,5 @@
 <%# course: Course; compact: true for the smaller Home list %>
-<% enrollment = current_user.enrollment_for(course) %>
+<% enrollment = user_signed_in? ? current_user.enrollment_for(course) : nil %>
 <% p = enrollment && course.open? && course.steps.any? ? course.pathway_for(current_user) : nil %>
 <% done = enrollment&.completed? || p&.complete?; pct = p ? p.percent : 0 %>
 <% state = if course.coming_soon? then "COMING SOON"
@@ -52,7 +52,9 @@
     <span class="text-xs text-mute">
       <% if course.steps.any? %><%= course.lesson_count %> videos · <%= course.assessment_count %> assessments · <%= course.steps.size %> steps<% end %>
     </span>
-    <% if course.open? %>
+    <% if course.open? && !user_signed_in? %>
+      <%= link_to (course.paid? ? "Register · #{course.price_label}" : "Register"), new_user_registration_path, class: "btn-go !py-2", data: { action: "auth-modal#open" } %>
+    <% elsif course.open? %>
       <% if enrollment.nil? && course.paid? %>
         <button type="button" class="btn-go !py-2" onclick="document.getElementById('pay-<%= course.slug %>').showModal()">Register · <%= course.price_label %></button>
       <% elsif enrollment.nil? %>
@@ -67,7 +69,7 @@
   </div>
 </article>
 
-<% if course.paid? && enrollment.nil? %>
+<% if course.paid? && enrollment.nil? && user_signed_in? %>
   <%# Payment dialog. Online payment isn't connected yet; the Pay button stays off until it is. %>
   <dialog id="pay-<%= course.slug %>" class="w-[min(92vw,28rem)] rounded-2xl border border-line bg-deep p-0 text-ink backdrop:bg-black/70">
     <form method="dialog" class="p-6 md:p-7">

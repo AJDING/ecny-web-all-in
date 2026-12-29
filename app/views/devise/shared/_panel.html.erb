@@ -1,0 +1,13 @@
+<%# render layout: "devise/shared/panel", locals: { title:, sub: } — every sign-in/register screen. %>
+<%= turbo_frame_tag "auth" do %>
+  <div class="<%= turbo_frame_request? ? 'p-6 md:p-8' : 'card mx-auto max-w-md mx-5 sm:mx-auto p-6 md:p-8' %>">
+    <p class="kicker text-center">ALL IN · <%= settings[:church_name].upcase %></p>
+    <h2 class="text-2xl font-extrabold text-center mt-1"><%= title %></h2>
+    <% if local_assigns[:sub].present? %><p class="text-center text-mute text-sm mt-2"><%= sub %></p><% end %>
+    <% if turbo_frame_request? %>
+      <% if notice.present? %><div class="mt-5 rounded-lg border border-royal/50 bg-royalink/20 px-4 py-3 text-sm"><%= notice %></div><% end %>
+      <% if alert.present? %><div class="mt-5 rounded-lg border border-red-500/50 bg-red-950/40 px-4 py-3 text-sm text-red-200"><%= alert %></div><% end %>
+    <% end %>
+    <div class="mt-6"><%= yield %></div>
+  </div>
+<% end %>

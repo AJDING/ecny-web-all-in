@@ -1,13 +1,15 @@
 <% page_title "Home" %>
-<% a = @activity; weekly = a.weekly; peak = [weekly.map { |w| [w[:visits], w[:actions]].max }.max.to_i, 1].max %>
 <% open_courses = @courses.select { |c| c.open? && c.steps.any? } %>
-<% completed = open_courses.count { |c| c.pathway_for(current_user).complete? } %>
+<% if user_signed_in? %>
+  <% a = @activity; weekly = a.weekly; peak = [weekly.map { |w| [w[:visits], w[:actions]].max }.max.to_i, 1].max %>
+  <% completed = open_courses.count { |c| c.pathway_for(current_user).complete? } %>
+<% end %>
 <div class="mx-auto w-full max-w-5xl px-5">
 
   <%# ---- Purpose ---- %>
   <section class="text-center">
     <p class="kicker">ALL IN · <%= settings[:church_name].upcase %></p>
-    <h1 class="h-page mt-2">Welcome, <%= current_user.first_name %></h1>
+    <h1 class="h-page mt-2"><%= user_signed_in? ? "Welcome, #{current_user.first_name}" : "Welcome to All In" %></h1>
     <p class="lead mt-4 max-w-[62ch] mx-auto">All In is where you grow at <%= settings[:church_name] %>: short courses from our pastors and team that help you know God, discover how He designed you, and find your place in this family. Start with Intro, then keep going as new courses open.</p>
   </section>
 
@@ -19,7 +21,13 @@
         <h2 class="text-xl font-extrabold mt-1"><%= @intro.title %></h2>
         <p class="text-sm text-mute mt-1"><%= @intro.summary %></p>
       </div>
-      <div class="mt-4 md:mt-0 shrink-0"><%= button_to "Register", course_enrollment_path(@intro), method: :post, class: "btn-go", form_class: "inline" %></div>
+      <div class="mt-4 md:mt-0 shrink-0">
+        <% if user_signed_in? %>
+          <%= button_to "Register", course_enrollment_path(@intro), method: :post, class: "btn-go", form_class: "inline" %>
+        <% else %>
+          <%= link_to "Register", new_user_registration_path, class: "btn-go", data: { action: "auth-modal#open" } %>
+        <% end %>
+      </div>
     </section>
   <% end %>
 
@@ -45,7 +53,8 @@
     </section>
   <% end %>
 
-  <%# ---- Your activity ---- %>
+  <%# ---- Your activity (signed in only) ---- %>
+  <% if user_signed_in? %>
   <section class="mt-12">
     <div class="flex items-baseline justify-between gap-4">
       <h2 class="text-xl font-extrabold">Your activity</h2>
@@ -88,6 +97,7 @@
       </div>
     </div>
   </section>
+  <% end %>
 
   <%# ---- Courses (up to five) ---- %>
   <section class="mt-12">

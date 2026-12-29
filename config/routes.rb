@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: { registrations: "users/registrations", passwords: "users/passwords", confirmations: "users/confirmations" }
+  devise_for :users, controllers: { sessions: "users/sessions", registrations: "users/registrations", passwords: "users/passwords", confirmations: "users/confirmations" }
+  devise_scope :user do
+    get "users/check-email", to: "users/confirmations#sent", as: :users_check_email
+  end
   post "account/password_link", to: "account#password_link", as: :account_password_link  # emails a change-password link
 
   root "home#show"                           # Home dashboard: purpose, courses, your activity

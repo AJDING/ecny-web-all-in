@@ -1,0 +1,15 @@
+<% page_title "Check your email" %>
+<%= render layout: "devise/shared/panel", locals: { title: "Check your email" } do %>
+  <div class="text-center">
+    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-royalink/30 text-2xl" aria-hidden="true">✉</div>
+    <p class="mt-4 text-ink/90">We sent a confirmation link to<br><strong class="text-ink"><%= @email.presence || "your email address" %></strong></p>
+    <p class="mt-3 text-sm text-mute">Click the link in that email to confirm your account. You'll be signed in automatically. The link works for 3 days. Can't find it? Check your spam or promotions folder.</p>
+    <% if @email.present? %>
+      <%= form_with url: user_confirmation_path, method: :post, class: "mt-6" do %>
+        <%= hidden_field_tag "user[email]", @email %>
+        <%= submit_tag "Send the email again", class: "btn-ghost w-full" %>
+      <% end %>
+    <% end %>
+    <p class="mt-4 text-sm"><%= link_to "Already confirmed? Login", new_user_session_path, class: "btn-link" %></p>
+  </div>
+<% end %>

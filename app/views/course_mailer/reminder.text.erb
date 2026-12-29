@@ -4,7 +4,7 @@ Hi <%= @user.first_name %>,
 
 <%= @course.title %> — you're <%= @pathway.percent %>% of the way through.
 <% if @next %>Next up: Step <%= @next[:step].ordinal_word %> — <%= @next[:step].title %>
-<% end %><% unless %w[7d 14d].include?(@stage) %><% if @course.summary.present? %>
+<% end %><% unless @early %><% if @course.summary.present? %>
 <%= @course.summary %>
 <% end %><% end %>
 Continue: <%= @cta_url %>

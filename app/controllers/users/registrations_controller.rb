@@ -1,5 +1,14 @@
 class Users::RegistrationsController < Devise::RegistrationsController
+  include AuthPopup
+  skip_before_action :open_in_popup, except: :new   # only the Register form is a popup; Account Settings stays a page
+
   protected
+
+  # New accounts confirm their email first; the popup then shows "Check your email".
+  def after_inactive_sign_up_path_for(resource)
+    session[:pending_confirmation_email] = resource.email
+    users_check_email_path
+  end
 
   # Account Settings never changes the password directly (that goes through an emailed link).
   # Name/phone save freely; changing the email requires the current password.

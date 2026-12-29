@@ -1,7 +1,9 @@
 <h1 class="text-2xl font-extrabold">Site settings</h1>
 <p class="text-mute text-sm mt-1">Choices here apply to the whole site immediately — every page, for every person.</p>
 
-<%= form_with url: admin_settings_path, method: :patch, class: "card mt-6 p-6 max-w-xl space-y-5" do |f| %>
+<h2 class="text-lg font-extrabold mt-8">Text font</h2>
+<%= form_with url: admin_settings_path, method: :patch, class: "card mt-3 p-6 max-w-xl space-y-5" do |f| %>
+  <%= hidden_field_tag :section, "font" %>
   <div>
     <%= f.label "settings[font]", "Text font", class: "label" %>
     <%= f.select "settings[font]", SiteSetting::FONTS.map { |key, opt| [opt[:label], key] }, { selected: @font }, class: "field" %>
@@ -17,4 +19,59 @@
     </ul>
   </div>
   <%= f.submit "Save", class: "btn-go" %>
+<% end %>
+
+<%# ---- Reminder emails ---- %>
+<% unit_options = ReminderSchedule::UNITS.map { |u| [u.capitalize.pluralize, u] } %>
+<h2 id="reminders" class="text-lg font-extrabold mt-12">Reminder emails</h2>
+<p class="text-mute text-sm mt-1 max-w-3xl">When someone has been inactive this long, they get one reminder. People with a course in progress get "pick up where you left off" emails; everyone else gets the general All In reminder. The same schedule drives both. Coming back to the site starts their schedule over.</p>
+
+<%= form_with url: admin_settings_path, method: :patch, class: "card mt-3 p-6 max-w-3xl", data: { controller: "reminder-rows" } do |f| %>
+  <%= hidden_field_tag :section, "reminders" %>
+  <table class="w-full text-sm">
+    <thead class="text-mute text-left text-xs">
+      <tr><th class="w-10"></th><th class="w-10 py-2">#</th><th class="py-2">Send after this much inactivity</th><th></th></tr>
+    </thead>
+    <tbody data-reminder-rows-target="body">
+      <% @reminders.each do |r| %>
+        <tr class="border-t border-line">
+          <td class="py-2"><button type="button" class="h-7 w-7 rounded-md border border-line text-mute hover:border-red-400 hover:text-red-300" data-action="reminder-rows#remove" aria-label="Remove this reminder" title="Remove">✕</button></td>
+          <td class="text-mute tabular-nums" data-number></td>
+          <td class="py-2">
+            <div class="flex items-center gap-2">
+              <input type="number" min="1" max="1000" step="1" value="<%= r["amount"] %>" data-field="amount" class="field !py-1.5 !w-24" aria-label="Amount" required>
+              <select data-field="unit" class="field !py-1.5 !w-36" aria-label="Unit">
+                <%= options_for_select(unit_options, r["unit"]) %>
+              </select>
+            </div>
+          </td>
+          <td class="text-xs text-mute"><%= ReminderCopy::ACCOUNT.key?(ReminderSchedule.key_for(r)) ? "Custom wording" : "Standard wording" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <template data-reminder-rows-target="template">
+    <tr class="border-t border-line">
+      <td class="py-2"><button type="button" class="h-7 w-7 rounded-md border border-line text-mute hover:border-red-400 hover:text-red-300" data-action="reminder-rows#remove" aria-label="Remove this reminder" title="Remove">✕</button></td>
+      <td class="text-mute tabular-nums" data-number></td>
+      <td class="py-2">
+        <div class="flex items-center gap-2">
+          <input type="number" min="1" max="1000" step="1" value="1" data-field="amount" class="field !py-1.5 !w-24" aria-label="Amount" required>
+          <select data-field="unit" class="field !py-1.5 !w-36" aria-label="Unit"><%= options_for_select(unit_options, "month") %></select>
+        </div>
+      </td>
+      <td class="text-xs text-mute">New</td>
+    </tr>
+  </template>
+  <p class="text-sm text-mute py-4" data-reminder-rows-target="empty" hidden>No reminders — saving an empty schedule turns reminder emails off.</p>
+
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+    <button type="button" class="btn-ghost !py-2" data-action="reminder-rows#add">+ Add reminder</button>
+    <div class="flex items-center gap-3">
+      <span class="text-xs text-mute" data-reminder-rows-target="count"></span>
+      <%= f.submit "Reset to original 9", name: "reset", value: "1", class: "btn-link text-sm", formnovalidate: true, data: { turbo_confirm: "Replace the schedule with the original 9 reminders?" } %>
+      <%= f.submit "Save schedule", class: "btn-go !py-2" %>
+    </div>
+  </div>
+  <p class="text-xs text-mute mt-3">Rows sort themselves shortest-first when saved, and duplicates are merged. The reminder job runs once a day, so waits shorter than a day are sent at the next daily run. "Custom wording" rows use the hand-written emails in <code>app/services/reminder_copy.rb</code>; others use a warm standard version.</p>
 <% end %>
