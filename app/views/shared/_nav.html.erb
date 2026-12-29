@@ -6,7 +6,8 @@
     <nav class="ml-auto flex items-center gap-5 text-sm font-semibold">
       <%= link_to "FAQ", faq_path, class: "btn-link" %>
       <% if user_signed_in? %>
-        <%= link_to "My Progress", my_progress_path, class: "btn-link" %>
+        <%= link_to "Home", root_path, class: "btn-link #{'!text-ink' if current_page?(root_path)}" %>
+        <%= link_to "Courses", courses_path, class: "btn-link #{'!text-ink' if controller_name == 'courses' || controller_name == 'progress'}" %>
         <%= link_to "Admin", admin_root_path, class: "btn-link" if current_user.admin? %>
 
         <%# Avatar menu: <details> gives us a click-to-open dropdown with no JavaScript. %>
@@ -18,6 +19,7 @@
           <div class="absolute right-0 mt-2 w-56 rounded-xl border border-line bg-deep shadow-xl shadow-black/40 p-1.5 z-50">
             <p class="px-3 pt-2 pb-1 text-xs text-mute truncate"><%= current_user.full_name %></p>
             <%= link_to "My Profile", my_plan_path, class: "block rounded-lg px-3 py-2 text-sm text-ink hover:bg-panel" %>
+            <%= link_to "My Progress", my_progress_path, class: "block rounded-lg px-3 py-2 text-sm text-ink hover:bg-panel" %>
             <%= link_to "Account Settings", edit_user_registration_path, class: "block rounded-lg px-3 py-2 text-sm text-ink hover:bg-panel" %>
             <div class="my-1 border-t border-line"></div>
             <%= button_to "Sign out", destroy_user_session_path, method: :delete, data: { turbo: false },

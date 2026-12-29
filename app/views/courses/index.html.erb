@@ -1,0 +1,14 @@
+<% page_title "Courses" %>
+<div class="mx-auto w-full max-w-5xl px-5">
+  <h1 class="h-page">Courses</h1>
+  <p class="text-center text-mute mt-2 max-w-[60ch] mx-auto">Every course available at <%= settings[:church_name] %>. Start with Intro — it's where everyone's All In journey begins.</p>
+  <% if @courses.empty? %>
+    <div class="card mt-8 p-8 text-center text-mute">No courses are published yet.</div>
+  <% else %>
+    <div class="mt-8 grid gap-5 md:grid-cols-2">
+      <% @courses.each do |course| %>
+        <%= render "shared/course_card", course: course %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

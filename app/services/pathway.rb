@@ -4,10 +4,12 @@
 class Pathway
   Item = Struct.new(:record, :status, keyword_init: true) # status: :complete | :current | :locked
 
-  attr_reader :user
+  attr_reader :user, :course
 
-  def initialize(user)
-    @user = user
+  # course defaults to Intro so every existing caller (Pathway.new(user)) keeps working.
+  def initialize(user, course = nil)
+    @user   = user
+    @course = course || Course.intro
   end
 
   # Drop memoised state after a write in the same request.
@@ -17,7 +19,7 @@ class Pathway
     self
   end
 
-  def steps        = @steps        ||= Step.ordered.includes(lessons: { thumbnail_attachment: :blob }, assessments: :questions).to_a
+  def steps        = @steps        ||= (course ? course.steps : Step.none).ordered.includes(lessons: { thumbnail_attachment: :blob }, assessments: :questions).to_a
   def learn_step   = steps.find { |s| s.slug == "learn" }
   def assess_step  = steps.find { |s| s.slug == "assess" }
   def meet_step    = steps.find { |s| s.slug == "meet" }
@@ -95,6 +97,8 @@ class Pathway
       { step: meet_step, progress: "You're all in", cta: "View my profile", done: true, thumb: lessons.last }
     end
   end
+
+  def started? = lessons_done.positive? || assessments_done.positive?
 
   def percent
     total = lessons_total + assessments.size + 1

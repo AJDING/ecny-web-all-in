@@ -1,0 +1,15 @@
+<% page_title @course.title %>
+<div class="wrap">
+  <p class="text-sm"><%= link_to "← Courses", courses_path, class: "btn-link" %></p>
+  <p class="kicker text-center mt-4">COURSE</p>
+  <h1 class="h-page mt-1"><%= @course.title %></h1>
+  <% if @course.summary.present? %><p class="lead text-center mt-3 max-w-[60ch] mx-auto"><%= @course.summary %></p><% end %>
+  <div class="card mt-8 p-8 text-center">
+    <% if @course.steps.empty? %>
+      <p class="font-bold">This course is being prepared</p>
+      <p class="text-mute mt-1">Lessons will appear here when it opens.</p>
+    <% else %>
+      <p class="text-mute"><%= @pathway.percent %>% complete</p>
+    <% end %>
+  </div>
+</div>

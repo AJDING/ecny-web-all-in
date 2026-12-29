@@ -4,12 +4,19 @@
 # Assessment answers already given are kept (questions are matched by position).
 # ---------------------------------------------------------------------------
 
+puts "Seeding courses…"
+intro = Course.find_or_initialize_by(slug: Course::INTRO_SLUG)
+intro.update!(position: 1, status: "open",
+              title: "Intro: Encounter Church First Steps",
+              subtitle: "Five videos, three assessments, one Sunday gathering",
+              summary: "Hear our story, discover how God designed you, and take your first steps into the Encounter family.")
+
 puts "Seeding steps…"
-learn  = Step.find_or_initialize_by(slug: "learn").tap  { |s| s.update!(position: 1, title: "Learn About Encounter",
+learn  = Step.find_or_initialize_by(course: intro, slug: "learn").tap  { |s| s.update!(position: 1, title: "Learn About Encounter",
            description: "Five short videos from our pastors and team: our story, our values, the Five C's of membership, and how to join well.") }
-assess = Step.find_or_initialize_by(slug: "assess").tap { |s| s.update!(position: 2, title: "Discover Your Design",
+assess = Step.find_or_initialize_by(course: intro, slug: "assess").tap { |s| s.update!(position: 2, title: "Discover Your Design",
            description: "Three short assessments that show how you connect with God, how you're gifted, and how you're wired — and where you'd like to grow.") }
-meet   = Step.find_or_initialize_by(slug: "meet").tap   { |s| s.update!(position: 3, title: "The All In Sunday Gathering",
+meet   = Step.find_or_initialize_by(course: intro, slug: "meet").tap   { |s| s.update!(position: 3, title: "The All In Sunday Gathering",
            description: "Once a month on a Sunday we move from information to relationship: meet our pastors and leaders, ask questions, receive prayer, and take your next steps into the life of Encounter.") }
 
 puts "Seeding lessons…"

@@ -1,6 +1,9 @@
-<% page_title "My Progress" %>
+<% page_title pathway.course&.title || "My Progress" %>
 <div class="wrap">
-  <h1 class="h-page">My Progress</h1>
+  <p class="text-sm"><%= link_to "← Courses", courses_path, class: "btn-link" %></p>
+  <p class="kicker text-center mt-4">COURSE</p>
+  <h1 class="h-page mt-1"><%= pathway.course&.title || "My Progress" %></h1>
+  <% if pathway.course&.subtitle.present? %><p class="text-center text-mute mt-2"><%= pathway.course.subtitle %></p><% end %>
   <div class="mx-auto mt-4 max-w-xs">
     <div class="bar" role="progressbar" aria-valuenow="<%= pathway.percent %>" aria-valuemin="0" aria-valuemax="100"><span style="width:<%= pathway.percent %>%"></span></div>
     <p class="text-center text-xs text-mute mt-2"><%= pathway.percent %>% of the way in</p>

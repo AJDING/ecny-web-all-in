@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   devise_for :users, controllers: { registrations: "users/registrations", passwords: "users/passwords", confirmations: "users/confirmations" }
   post "account/password_link", to: "account#password_link", as: :account_password_link  # emails a change-password link
 
-  root "dashboard#show"                      # "My Next Step"
+  root "home#show"                           # Home dashboard: purpose, courses, your activity
+  get  "next_step",   to: "dashboard#show"   # the single "My Next Step" card (Intro)
+  resources :courses, only: [:index, :show]  # all courses; /courses/intro → My Progress
   get  "my_progress", to: "progress#show"    # full pathway view
   get  "faq",         to: "pages#faq"
   get  "terms",       to: "pages#terms"
@@ -28,8 +30,8 @@ Rails.application.routes.draw do
     root "dashboard#index"
     resources :users, only: [:index, :show]
     get "insights", to: "insights#index"
-        resource :settings, only: [:show, :update]   # site font and other admin-chosen options
-        get "insights/:id", to: "insights#show", as: :insight
+    get "insights/:id", to: "insights#show", as: :insight
+    resource :settings, only: [:show, :update]   # site font and other admin-chosen options
     resources :lessons, only: [:index, :edit, :update]
     resources :assessments, only: [:index, :show]
     resources :appointments, only: [:index, :update]

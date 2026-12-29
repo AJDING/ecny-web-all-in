@@ -10,6 +10,7 @@ class User < ApplicationRecord
   has_many :assessment_results, dependent: :destroy
   has_many :growth_interests, dependent: :destroy
   has_one  :appointment, dependent: :destroy
+  has_many :user_visits, dependent: :delete_all
 
   validates :first_name, :last_name, presence: true
   normalizes :first_name, :last_name, with: ->(v) { v.strip }
@@ -51,7 +52,8 @@ class User < ApplicationRecord
     assessment_results.find { |r| r.assessment_id == assessment.id }
   end
 
-  def pathway = @pathway ||= Pathway.new(self)
+  def pathway = @pathway ||= Pathway.new(self)          # the Intro course
+  def activity = @activity ||= UserActivity.new(self)  # home-page metrics
 
   # ---- Profile: what the assessments say about this person ----
   # Top categories across every completed assessment: [[assessment, [[category, score], ...]], ...]

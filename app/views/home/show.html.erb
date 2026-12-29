@@ -1,0 +1,92 @@
+<% page_title "Home" %>
+<% a = @activity; weekly = a.weekly; peak = [weekly.map { |w| [w[:visits], w[:actions]].max }.max.to_i, 1].max %>
+<% open_courses = @courses.select { |c| c.open? && c.steps.any? } %>
+<% completed = open_courses.count { |c| c.pathway_for(current_user).complete? } %>
+<div class="mx-auto w-full max-w-5xl px-5">
+
+  <%# ---- Purpose ---- %>
+  <section class="text-center">
+    <p class="kicker">ALL IN · <%= settings[:church_name].upcase %></p>
+    <h1 class="h-page mt-2">Welcome, <%= current_user.first_name %></h1>
+    <p class="lead mt-4 max-w-[62ch] mx-auto">All In is where you grow at <%= settings[:church_name] %>: short courses from our pastors and team that help you know God, discover how He designed you, and find your place in this family. Start with Intro, then keep going as new courses open.</p>
+  </section>
+
+  <%# ---- Pick up where you left off ---- %>
+  <% if @next && @intro %>
+    <section class="card mt-10 p-6 md:flex md:items-center md:gap-6">
+      <%= render "shared/lesson_thumb", lesson: @next[:thumb], size: "h-36 md:h-28 md:w-48" %>
+      <div class="mt-4 md:mt-0 flex-1 min-w-0">
+        <p class="kicker"><%= @intro.title.upcase %> · STEP <%= @next[:step].ordinal_word.upcase %></p>
+        <h2 class="text-xl font-extrabold mt-1"><%= @next[:step].title %></h2>
+        <p class="text-sm text-mute mt-1"><%= @next[:progress] %></p>
+      </div>
+      <div class="mt-4 md:mt-0 shrink-0">
+        <% if @next[:lesson] %><%= link_to @next[:cta], lesson_path(@next[:lesson]), class: "btn-go" %>
+        <% elsif @next[:assessment] %><%= link_to @next[:cta], assessment_path(@next[:assessment]), class: "btn-go" %>
+        <% elsif @next[:appointment] %><%= link_to @next[:cta], appointment_path, class: "btn-go" %>
+        <% else %><%= link_to @next[:cta], my_plan_path, class: "btn-go" %><% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# ---- Your activity ---- %>
+  <section class="mt-12">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 class="text-xl font-extrabold">Your activity</h2>
+      <span class="text-xs text-mute">Member since <%= l a.member_since, format: :long %></span>
+    </div>
+    <div class="mt-4 grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <% [
+        ["How often you visit", a.frequency_label, "#{a.days_active_last_30} of the last 30 days"],
+        ["Visits this week", a.visits_this_week, "#{a.visits_last_30} in the last 30 days"],
+        ["Current streak", "#{a.streak} day#{'s' unless a.streak == 1}", a.last_visit_at ? "Last here #{time_ago_in_words(a.last_visit_at)} ago" : "Welcome!"],
+        ["Progress", "#{completed} of #{open_courses.size}", "course#{'s' unless open_courses.size == 1} completed · #{a.actions_last_30} steps taken this month"]
+      ].each do |label, value, note| %>
+        <div class="card p-5">
+          <p class="text-xs font-semibold text-mute"><%= label %></p>
+          <p class="text-2xl font-extrabold mt-1 tabular-nums"><%= value %></p>
+          <p class="text-xs text-mute mt-1"><%= note %></p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card mt-4 p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="font-extrabold">Last <%= UserActivity::WEEKS %> weeks</h3>
+        <div class="flex items-center gap-4 text-xs text-mute">
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm" style="background:#3B6FE8"></span>Visits</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm" style="background:#8FB3FF"></span>Steps taken (videos, assessments, RSVPs)</span>
+        </div>
+      </div>
+      <div class="mt-5 grid items-end gap-2" style="grid-template-columns: repeat(<%= weekly.size %>, minmax(0, 1fr)); height: 140px;" role="img"
+           aria-label="Weekly visits and steps taken over the last <%= UserActivity::WEEKS %> weeks">
+        <% weekly.each do |w| %>
+          <div class="flex h-full items-end justify-center gap-1" title="Week of <%= w[:label] %>: <%= w[:visits] %> visits, <%= w[:actions] %> steps">
+            <div class="w-3 sm:w-4 rounded-t" style="height: <%= [(w[:visits] * 100.0 / peak).round, w[:visits].positive? ? 4 : 0].max %>%; background:#3B6FE8"></div>
+            <div class="w-3 sm:w-4 rounded-t" style="height: <%= [(w[:actions] * 100.0 / peak).round, w[:actions].positive? ? 4 : 0].max %>%; background:#8FB3FF"></div>
+          </div>
+        <% end %>
+      </div>
+      <div class="mt-2 grid gap-2 text-center text-[11px] text-mute" style="grid-template-columns: repeat(<%= weekly.size %>, minmax(0, 1fr));">
+        <% weekly.each do |w| %><span><%= w[:label] %></span><% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# ---- Courses (up to five) ---- %>
+  <section class="mt-12">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 class="text-xl font-extrabold">Courses</h2>
+      <%= link_to (@courses_total > @courses.size ? "View all #{@courses_total} courses →" : "View all courses →"), courses_path, class: "btn-link" %>
+    </div>
+    <% if @courses.empty? %>
+      <div class="card mt-4 p-8 text-center text-mute">No courses are published yet.</div>
+    <% else %>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <% @courses.each do |course| %>
+          <%= render "shared/course_card", course: course, compact: true %>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</div>
