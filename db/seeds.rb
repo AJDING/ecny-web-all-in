@@ -6,7 +6,7 @@
 
 puts "Seeding courses…"
 intro = Course.find_or_initialize_by(slug: Course::INTRO_SLUG)
-intro.update!(position: 1, status: "open",
+intro.update!(position: 1, status: "open", image_path: "courses/intro.jpg",
               title: "Intro: All-In First Steps",
               subtitle: "Five videos, three assessments, one Sunday gathering",
               summary: "Hear our story, discover how God designed you, and take your first steps into the Encounter family.")
@@ -24,6 +24,7 @@ puts "Seeding lessons…"
 lessons = [
   {
     slug: "welcome", position: 1, kind: "video", vimeo_id: "1227203543", vimeo_hash: "493c66b86f",
+    poster_url: "https://i.vimeocdn.com/video/2242649042-a13f523100542315fdf997c522d5157297b93034b895ac0fec1c66a54313a24a-d_1280x720",  # smiling frame chosen Dec 2026 (also the Vimeo thumbnail)
     title: "Welcome to All In",
     description: "Silvana explains what All In is and what the next steps look like. (2:31)",
     body: <<~BODY
@@ -44,6 +45,7 @@ lessons = [
   },
   {
     slug: "our-story", position: 2, kind: "video", vimeo_id: "1227128030", vimeo_hash: "349cc61341",
+    poster_url: "https://i.vimeocdn.com/video/2242649087-0df2d1a33700d00593f5ddd22e54342b92972ed3b156f95db72a2d3a0a8f0d3e-d_1280x720",  # smiling frame chosen Dec 2026 (also the Vimeo thumbnail)
     title: "Our Story | Pastors Zack & Rachelle Wechsler",
     description: "From a Las Vegas church plant to a dream, an unfinished building, and a yes to Rochester. (5:56)",
     body: <<~BODY
@@ -66,6 +68,7 @@ lessons = [
   },
   {
     slug: "five-cs", position: 3, kind: "video", vimeo_id: "1227203541", vimeo_hash: "e05f0d4d05",
+    poster_url: "https://i.vimeocdn.com/video/2242656484-1ef2ea4f3567052e58061b3bcd62323a3c6b13a30b277498b799b6b799d9b8c5-d_1280x720",  # smiling frame chosen Dec 2026 (also the Vimeo thumbnail)
     title: "The Five C's of Membership",
     description: "Pastor Rachelle on what being All In means: culture, core values, community, covenant, and cultivation. (7:17)",
     body: <<~BODY
@@ -99,6 +102,7 @@ lessons = [
   },
   {
     slug: "healthy-transitions", position: 4, kind: "video", vimeo_id: "1227203542", vimeo_hash: "f8a57caa7f",
+    poster_url: "https://i.vimeocdn.com/video/2242648164-85a8b92f1dad18c377f47a533d87c124df1e167e0916187b5fcacf466838fd93-d_1280x720",  # smiling frame chosen Dec 2026 (also the Vimeo thumbnail)
     title: "Healthy Transitions",
     description: "Amanda on closing one season with honor before stepping into the next. (6:51)",
     body: <<~BODY
@@ -124,6 +128,7 @@ lessons = [
   },
   {
     slug: "your-next-step", position: 5, kind: "video", vimeo_id: "1227128029", vimeo_hash: "6d9903f330",
+    poster_url: "https://i.vimeocdn.com/video/2242649660-17f6309a3d7afc28e6c1cc33d7e5f4a641a6343f6850bb0e1656f43a1a9f3ad6-d_1280x720",  # smiling frame chosen Dec 2026 (also the Vimeo thumbnail)
     title: "Your Next Step: The All In Gathering",
     description: "Mikey and David wrap up the videos and point you to the monthly Sunday gathering. (3:00)",
     body: <<~BODY

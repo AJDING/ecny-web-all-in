@@ -12,6 +12,7 @@
     <div><%= f.label :vimeo_id, "Vimeo video ID (numbers only)", class: "label" %><%= f.text_field :vimeo_id, class: "field", placeholder: "e.g. 123456789" %></div>
     <div><%= f.label :vimeo_hash, "Unlisted hash (optional, the ?h= value)", class: "label" %><%= f.text_field :vimeo_hash, class: "field" %></div>
   </div>
+  <div><%= f.label :poster_url, "Poster image URL (Vimeo thumbnail; used when no thumbnail is uploaded)", class: "label" %><%= f.url_field :poster_url, class: "field" %></div>
   <div><%= f.label :thumbnail, "Thumbnail (JPG/PNG, 16:9)", class: "label" %><%= f.file_field :thumbnail, class: "field", accept: "image/*" %>
     <% if @lesson.thumbnail.attached? %><p class="text-xs text-mute mt-1">Current: <%= @lesson.thumbnail.filename %></p><% end %></div>
   <div><%= f.label :body, "Text under the video / text lesson body", class: "label" %><%= f.text_area :body, rows: 12, class: "field font-mono text-sm" %>

@@ -21,6 +21,9 @@ class Course < ApplicationRecord
   def paid?        = price_cents.to_i.positive?
   def price_label  = paid? ? format("$%.2f", price_cents / 100.0) : "Free"
 
+  # True only when the cover photo file is actually in the app, so a missing file never breaks a page.
+  def image? = image_path.present? && Rails.root.join("app/assets/images", image_path).exist?
+
   # Courses built from steps (like Intro) get the full lesson → assessment → gathering pathway.
   def pathway_for(user) = Pathway.new(user, self)
   def lesson_count     = steps.sum { |s| s.lessons.select(&:published).size }

@@ -7,14 +7,19 @@
   <% end %>
 </div>
 <table class="mt-6 w-full text-sm">
-  <thead class="text-mute text-left"><tr><th class="py-2">Name</th><th>Email</th><th>Phone</th><th>Progress</th><th>Joined</th></tr></thead>
+  <thead class="text-mute text-left"><tr><th class="py-2">Name</th><th>Email</th><th>Phone</th><th>Courses</th><th>Joined</th></tr></thead>
   <tbody>
     <% @users.each do |u| %>
-      <% p = Pathway.new(u) %>
       <tr class="border-t border-line">
         <td class="py-2"><%= link_to u.full_name, admin_user_path(u) %><%= " · admin" if u.admin? %></td>
         <td><%= u.email %></td><td><%= u.phone_display %></td>
-        <td><div class="flex items-center gap-2"><div class="bar w-24"><span style="width:<%= p.percent %>%"></span></div><span class="text-mute"><%= p.percent %>%</span></div></td>
+        <td>
+          <% if u.enrollments.empty? %><span class="text-xs text-mute">Not registered</span><% end %>
+          <% u.enrollments.each do |e| %>
+            <% pct = e.course.pathway_for(u).percent %>
+            <div class="flex items-center gap-2" title="<%= e.course.title %>"><span class="text-xs text-mute truncate max-w-[9rem]"><%= e.course.title.split(":").first %></span><div class="bar w-20"><span style="width:<%= pct %>%"></span></div><span class="text-mute text-xs tabular-nums"><%= pct %>%</span></div>
+          <% end %>
+        </td>
         <td class="text-mute"><%= l u.created_at, format: :short %></td>
       </tr>
     <% end %>

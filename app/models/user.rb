@@ -13,6 +13,8 @@ class User < ApplicationRecord
   has_many :user_visits, dependent: :delete_all
   has_many :enrollments, dependent: :destroy
   has_many :reminder_deliveries, dependent: :delete_all
+  has_many :admin_notes, dependent: :delete_all                                            # notes about this person
+  has_many :authored_admin_notes, class_name: "AdminNote", foreign_key: :author_id, dependent: :nullify
 
   after_create_commit :send_welcome_email
 

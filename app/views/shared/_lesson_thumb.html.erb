@@ -2,6 +2,8 @@
 <div class="thumb <%= size %> relative">
   <% if lesson&.thumbnail&.attached? %>
     <%= image_tag lesson.thumbnail_variant, alt: "", class: "h-full w-full object-cover" %>
+  <% elsif lesson&.poster_url.present? %>
+    <img src="<%= lesson.poster_url %>" alt="" class="h-full w-full object-cover" loading="lazy">
   <% else %>
     <div class="h-full w-full bg-gradient-to-br from-royalink to-night"></div>
   <% end %>

@@ -1,0 +1,39 @@
+<p><%= link_to "← Insights", admin_insights_path, class: "btn-link" %></p>
+<h1 class="text-2xl font-extrabold mt-2"><%= @course.title %></h1>
+<p class="text-mute text-sm mt-1">Everyone registered for this course and how far along they are.</p>
+<% pr = @progress %>
+<div class="mt-6 grid gap-4 grid-cols-2 lg:grid-cols-5">
+  <% [["Registered", pr.registered], ["Started", pr.started], ["In progress", pr.in_progress], ["Completed", pr.completed], ["Average progress", "#{pr.average_percent}%"]].each do |label, n| %>
+    <div class="card p-5"><p class="text-sm text-mute"><%= label %></p><p class="text-3xl font-extrabold mt-1"><%= n %></p></div>
+  <% end %>
+</div>
+
+<% if pr.stalled.any? %>
+  <section class="card p-5 mt-6 border-royal/50">
+    <h2 class="font-extrabold">Worth a personal check-in</h2>
+    <p class="text-sm text-mute mt-1">Started but no progress in two weeks or more.</p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <% pr.stalled.each do |r| %>
+        <%= link_to admin_user_path(r.user), class: "inline-flex items-center gap-1.5 rounded-md border border-line bg-panel/60 px-2 py-1 text-xs hover:border-royal" do %>
+          <span class="text-ink font-semibold"><%= r.user.full_name %></span><span class="text-mute"><%= r.percent %>% · <%= time_ago_in_words(r.last_active_at) %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+<% end %>
+
+<table class="mt-6 w-full text-sm">
+  <thead class="text-mute text-left"><tr><th class="py-2">Person</th><th>Status</th><th class="w-1/4">Progress</th><th>Registered</th><th>Last active</th></tr></thead>
+  <tbody>
+    <% pr.rows.each do |r| %>
+      <tr class="border-t border-line">
+        <td class="py-2"><%= link_to r.user.full_name, admin_user_path(r.user) %></td>
+        <td><%= { completed: "Completed", in_progress: "In progress", registered: "Registered, not started" }[r.status] %></td>
+        <td><div class="flex items-center gap-2"><div class="bar flex-1"><span style="width:<%= r.percent %>%"></span></div><span class="text-mute tabular-nums w-10 text-right"><%= r.percent %>%</span></div></td>
+        <td class="text-mute"><%= l r.enrollment.registered_at.to_date, format: :short %></td>
+        <td class="text-mute"><%= r.last_active_at ? "#{time_ago_in_words(r.last_active_at)} ago" : "—" %></td>
+      </tr>
+    <% end %>
+    <% if pr.rows.empty? %><tr><td colspan="5" class="py-6 text-center text-mute">No one has registered yet.</td></tr><% end %>
+  </tbody>
+</table>

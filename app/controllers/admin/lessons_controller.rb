@@ -19,6 +19,6 @@ class Admin::LessonsController < Admin::BaseController
   private
 
   def lesson_params
-    params.require(:lesson).permit(:title, :description, :kind, :vimeo_id, :vimeo_hash, :body, :speaker_notes, :published, :position, :thumbnail)
+    params.require(:lesson).permit(:title, :description, :kind, :vimeo_id, :vimeo_hash, :poster_url, :body, :speaker_notes, :published, :position, :thumbnail)
   end
 end

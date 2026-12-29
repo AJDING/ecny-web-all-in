@@ -7,6 +7,20 @@
   <% end %>
 </div>
 
+<h2 class="text-lg font-extrabold mt-10">Course progress</h2>
+<div class="mt-3 grid gap-4 md:grid-cols-2">
+  <% @course_progress.each do |cp| %>
+    <%= link_to admin_course_path(cp.course), class: "card p-5 hover:border-royal transition-colors block" do %>
+      <div class="flex items-baseline justify-between gap-4">
+        <h3 class="font-extrabold text-ink"><%= cp.course.title %></h3>
+        <span class="text-sm text-mute"><%= cp.registered %> registered</span>
+      </div>
+      <div class="mt-3 flex items-center gap-3"><div class="bar flex-1"><span style="width:<%= cp.average_percent %>%"></span></div><span class="text-sm text-glow tabular-nums"><%= cp.average_percent %>% avg</span></div>
+      <p class="text-xs text-mute mt-2"><%= cp.in_progress %> in progress · <%= cp.completed %> completed · <%= cp.registered - cp.started %> not started · <%= cp.active_last_30 %> active this month<%= " · #{cp.stalled.size} stalled" if cp.stalled.any? %></p>
+    <% end %>
+  <% end %>
+</div>
+
 <h2 class="text-lg font-extrabold mt-10">Reports</h2>
 <div class="mt-3 grid gap-4 md:grid-cols-2">
   <% @assessments.each do |a| %>

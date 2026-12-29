@@ -26,7 +26,11 @@
   <%# ---- Pick up where you left off ---- %>
   <% if @next && @intro %>
     <section class="card mt-10 p-6 md:flex md:items-center md:gap-6">
-      <%= render "shared/lesson_thumb", lesson: @next[:thumb], size: "h-36 md:h-28 md:w-48" %>
+      <% if @next[:lesson] || !@intro.image? %>
+        <%= render "shared/lesson_thumb", lesson: (@next[:lesson] || @next[:thumb]), size: "h-36 md:h-28 md:w-48" %>
+      <% else %>
+        <div class="thumb h-36 md:h-28 md:w-48 overflow-hidden"><%= image_tag @intro.image_path, alt: "", class: "h-full w-full object-cover", style: "object-position: 50% 35%" %></div>
+      <% end %>
       <div class="mt-4 md:mt-0 flex-1 min-w-0">
         <p class="kicker"><%= @intro.title.upcase %> · STEP <%= @next[:step].ordinal_word.upcase %></p>
         <h2 class="text-xl font-extrabold mt-1"><%= @next[:step].title %></h2>

@@ -31,7 +31,10 @@ Rails.application.routes.draw do
 
   namespace :admin do
     root "dashboard#index"
-    resources :users, only: [:index, :show]
+    resources :users, only: [:index, :show] do
+      resources :notes, only: [:create, :destroy]   # private admin notes about a person
+    end
+    resources :courses, only: :show                  # course progress for everyone registered
     get "insights", to: "insights#index"
     get "insights/:id", to: "insights#show", as: :insight
     resource :settings, only: [:show, :update]   # site font and other admin-chosen options

@@ -15,6 +15,7 @@ class Admin::InsightsController < Admin::BaseController
     @completed_by    = results.group_by(&:assessment_id).transform_values(&:size)
     @all_three_done  = results.group_by(&:user_id).count { |_, rs| rs.size >= @assessments.size }
     @rsvps           = Appointment.where(status: %w[scheduled completed]).count
+    @course_progress = Course.listed.includes(steps: [:lessons, :assessments]).map { |c| CourseProgress.new(c) }
   end
 
   def show
