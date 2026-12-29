@@ -1,6 +1,8 @@
-<%# render layout: "devise/shared/panel", locals: { title:, sub: } — every sign-in/register screen. %>
-<%= turbo_frame_tag "auth" do %>
-  <div class="<%= turbo_frame_request? ? 'p-6 md:p-8' : 'card mx-auto max-w-md mx-5 sm:mx-auto p-6 md:p-8' %>">
+<%# render layout: "devise/shared/panel", locals: { title:, sub: } — every sign-in/register screen.
+    In the popup it's frame content; @auth_embedded = pre-rendered into the page so it opens with no wait. %>
+<% in_popup = turbo_frame_request? || @auth_embedded %>
+<% body = capture do %>
+  <div class="<%= in_popup ? 'p-6 md:p-8' : 'card mx-auto max-w-md mx-5 sm:mx-auto p-6 md:p-8' %>">
     <p class="kicker text-center">ALL IN · <%= settings[:church_name].upcase %></p>
     <h2 class="text-2xl font-extrabold text-center mt-1"><%= title %></h2>
     <% if local_assigns[:sub].present? %><p class="text-center text-mute text-sm mt-2"><%= sub %></p><% end %>
@@ -11,3 +13,4 @@
     <div class="mt-6"><%= yield %></div>
   </div>
 <% end %>
+<%= @auth_embedded ? body : turbo_frame_tag("auth") { body } %>

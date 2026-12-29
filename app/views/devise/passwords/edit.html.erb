@@ -5,6 +5,6 @@
     <%= f.hidden_field :reset_password_token %>
     <div><%= f.label :password, "New password", class: "label" %><%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: "field" %></div>
     <div><%= f.label :password_confirmation, "Confirm new password", class: "label" %><%= f.password_field :password_confirmation, autocomplete: "new-password", class: "field" %></div>
-    <%= f.submit "Save new password", class: "btn-go w-full" %>
+    <%= f.submit "Save new password", class: "btn-go w-full", data: { turbo_submits_with: "Saving…" } %>
   <% end %>
 <% end %>

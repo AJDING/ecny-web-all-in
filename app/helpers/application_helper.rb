@@ -1,4 +1,8 @@
 module ApplicationHelper
+  # Lets the Login / Register forms render inside the popup on any page (Devise controllers override these).
+  def resource       = (@resource ||= User.new)
+  def resource_name  = :user
+  def devise_mapping = Devise.mappings[:user]
   # Minimal Markdown-lite for lesson bodies written by non-developers:
   # blank line = new paragraph, "## " = heading, "- " = bullet, **bold**.
   def render_body(text)

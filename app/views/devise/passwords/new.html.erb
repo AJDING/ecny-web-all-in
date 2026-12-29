@@ -3,7 +3,7 @@
   <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "space-y-5" }) do |f| %>
     <%= render "devise/shared/error_messages", resource: resource %>
     <div><%= f.label :email, class: "label" %><%= f.email_field :email, autofocus: true, autocomplete: "email", class: "field" %></div>
-    <%= f.submit "Send me reset instructions", class: "btn-go w-full" %>
+    <%= f.submit "Send me reset instructions", class: "btn-go w-full", data: { turbo_submits_with: "Sending…" } %>
     <p class="text-center text-sm"><%= link_to "Back to login", new_session_path(resource_name), class: "btn-link" %></p>
   <% end %>
 <% end %>

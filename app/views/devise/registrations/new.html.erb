@@ -10,7 +10,7 @@
     <%= render "devise/shared/phone_fields", f: f %>
     <div><%= f.label :password, class: "label" %><%= f.password_field :password, autocomplete: "new-password", class: "field" %><p class="text-xs text-mute mt-1">At least <%= @minimum_password_length %> characters.</p></div>
     <div><%= f.label :password_confirmation, "Confirm password", class: "label" %><%= f.password_field :password_confirmation, autocomplete: "new-password", class: "field" %></div>
-    <%= f.submit "Register", class: "btn-go w-full" %>
+    <%= f.submit "Register", class: "btn-go w-full", data: { turbo_submits_with: "Creating your account…" } %>
     <p class="text-center text-xs text-mute">We'll email you a link to confirm your address before your first login.</p>
     <p class="text-center text-sm text-mute">Already have an account? <%= link_to "Login", new_session_path(resource_name) %></p>
   <% end %>
