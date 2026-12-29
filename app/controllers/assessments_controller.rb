@@ -1,4 +1,6 @@
 class AssessmentsController < ApplicationController
+  include RequiresIntroEnrollment
+  skip_before_action :require_intro_enrollment, only: %i[plan results]
   before_action :set_assessment, only: %i[show create results]
   before_action :require_unlocked, only: %i[show create]
 

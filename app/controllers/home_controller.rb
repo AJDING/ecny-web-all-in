@@ -6,7 +6,8 @@ class HomeController < ApplicationController
     @courses       = Course.listed.includes(steps: [:lessons, :assessments]).limit(HOME_COURSE_LIMIT).to_a
     @courses_total = Course.listed.count
     @intro         = @courses.find(&:intro?) || Course.intro
-    @next          = pathway.next_step if pathway.seeded?
+    @intro_enrollment = current_user.enrollment_for(@intro)
+    @next          = pathway.next_step if pathway.seeded? && @intro_enrollment
     @activity      = current_user.activity
   end
 end

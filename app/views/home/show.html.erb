@@ -11,6 +11,18 @@
     <p class="lead mt-4 max-w-[62ch] mx-auto">All In is where you grow at <%= settings[:church_name] %>: short courses from our pastors and team that help you know God, discover how He designed you, and find your place in this family. Start with Intro, then keep going as new courses open.</p>
   </section>
 
+  <%# ---- Not registered yet: point them at Intro ---- %>
+  <% if @intro && @intro.open? && !@intro_enrollment %>
+    <section class="card mt-10 p-6 md:flex md:items-center md:gap-6 border-royal/50">
+      <div class="flex-1 min-w-0">
+        <p class="kicker">START HERE</p>
+        <h2 class="text-xl font-extrabold mt-1"><%= @intro.title %></h2>
+        <p class="text-sm text-mute mt-1"><%= @intro.summary %></p>
+      </div>
+      <div class="mt-4 md:mt-0 shrink-0"><%= button_to "Register", course_enrollment_path(@intro), method: :post, class: "btn-go", form_class: "inline" %></div>
+    </section>
+  <% end %>
+
   <%# ---- Pick up where you left off ---- %>
   <% if @next && @intro %>
     <section class="card mt-10 p-6 md:flex md:items-center md:gap-6">

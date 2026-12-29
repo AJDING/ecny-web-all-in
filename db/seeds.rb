@@ -7,7 +7,7 @@
 puts "Seeding courses…"
 intro = Course.find_or_initialize_by(slug: Course::INTRO_SLUG)
 intro.update!(position: 1, status: "open",
-              title: "Intro: Encounter Church First Steps",
+              title: "Intro: All-In First Steps",
               subtitle: "Five videos, three assessments, one Sunday gathering",
               summary: "Hear our story, discover how God designed you, and take your first steps into the Encounter family.")
 

@@ -1,0 +1,12 @@
+<p style="margin:0 0 16px;">Hi <%= @user.first_name %>,</p>
+<p style="margin:0 0 16px;">We're so glad you chose to be part of All In. At Encounter we believe one encounter with Jesus will change your life forever — and we never want church to feel like a place where you come in on a Sunday and leave. All In is how we help you go from attending to belonging: to be known, to grow, and to find your place in this family.</p>
+<p style="margin:0 0 8px;">Here's what you can do now:</p>
+<ul style="margin:0 0 16px;padding-left:20px;">
+  <li style="margin-bottom:6px;"><strong>Register for a course.</strong> Start with <%= @intro&.title || "Intro" %> — a few short videos from our pastors and team, three quick assessments that show how God designed you, and an invitation to our monthly All In Sunday Gathering.</li>
+  <li style="margin-bottom:6px;"><strong>Go at your own pace.</strong> Your progress saves as you go, on your phone or computer.</li>
+  <li><strong>Come say hi.</strong> Sundays at 9 and 11am, 3355 Union St, North Chili.</li>
+</ul>
+<%= render "mailer_shared/button", url: @cta_url, label: "See courses and register" %>
+<p style="margin:0 0 16px;">You are loved, you belong, and there is a place for you here.</p>
+<p style="margin:0 0 4px;font-style:italic;color:#3a4566;">"You are no longer foreigners and strangers, but fellow citizens with God's people and also members of His household." — Ephesians 2:19</p>
+<p style="margin:20px 0 0;">With joy,<br>The All In team at <%= AllIn::SETTINGS[:church_name] %></p>

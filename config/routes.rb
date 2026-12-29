@@ -4,7 +4,10 @@ Rails.application.routes.draw do
 
   root "home#show"                           # Home dashboard: purpose, courses, your activity
   get  "next_step",   to: "dashboard#show"   # the single "My Next Step" card (Intro)
-  resources :courses, only: [:index, :show]  # all courses; /courses/intro → My Progress
+  resources :courses, only: [:index, :show] do  # all courses; /courses/intro → My Progress
+    resource :enrollment, only: :create          # "Register"
+  end
+  match "email/unsubscribe", to: "email_preferences#unsubscribe", via: %i[get post], as: :email_unsubscribe
   get  "my_progress", to: "progress#show"    # full pathway view
   get  "faq",         to: "pages#faq"
   get  "terms",       to: "pages#terms"

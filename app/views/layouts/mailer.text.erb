@@ -1,1 +1,6 @@
 <%= yield %>
+
+--
+<%= AllIn::SETTINGS[:church_name] %> · 3355 Union St, North Chili, NY
+Questions? Reply to this email or write to <%= AllIn::SETTINGS[:church_email] %>.
+<% if @unsubscribe_url %>Stop reminder emails: <%= @unsubscribe_url %><% end %>

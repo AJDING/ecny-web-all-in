@@ -48,3 +48,34 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+
+  # Daily reminder emails (inactivity + unfinished courses). 14:00 UTC = 9am Eastern (10am in summer).
+  - type: cron
+    name: all-in-reminders
+    runtime: docker
+    plan: starter
+    schedule: "0 14 * * *"
+    startCommand: bin/rails all_in:send_reminders
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: all-in-db, property: connectionString }
+      - key: RAILS_ENV
+        value: production
+      - key: SECRET_KEY_BASE          # must match the web service so unsubscribe links verify
+        fromService: { type: web, name: all-in, envVarKey: SECRET_KEY_BASE }
+      - key: APP_HOST
+        fromService: { type: web, name: all-in, envVarKey: APP_HOST }
+      - key: CHURCH_NAME
+        fromService: { type: web, name: all-in, envVarKey: CHURCH_NAME }
+      - key: CHURCH_EMAIL
+        fromService: { type: web, name: all-in, envVarKey: CHURCH_EMAIL }
+      - key: MAIL_FROM
+        fromService: { type: web, name: all-in, envVarKey: MAIL_FROM }
+      - key: SMTP_ADDRESS
+        fromService: { type: web, name: all-in, envVarKey: SMTP_ADDRESS }
+      - key: SMTP_PORT
+        fromService: { type: web, name: all-in, envVarKey: SMTP_PORT }
+      - key: SMTP_USERNAME
+        fromService: { type: web, name: all-in, envVarKey: SMTP_USERNAME }
+      - key: SMTP_PASSWORD
+        fromService: { type: web, name: all-in, envVarKey: SMTP_PASSWORD }

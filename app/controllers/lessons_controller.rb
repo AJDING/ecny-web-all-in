@@ -1,4 +1,5 @@
 class LessonsController < ApplicationController
+  include RequiresIntroEnrollment
   before_action :set_lesson
   before_action :require_unlocked
 

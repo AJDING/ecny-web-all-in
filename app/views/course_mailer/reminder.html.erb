@@ -1,0 +1,13 @@
+<p style="margin:0 0 16px;">Hi <%= @user.first_name %>,</p>
+<p style="margin:0 0 16px;"><%= @copy[:opener].call(@user, @course) %></p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;background:#f3f6fd;border-radius:10px;"><tr><td style="padding:16px 18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;color:#1a2238;">
+  <strong style="font-size:15px;"><%= @course.title %></strong><br>
+  You're <strong><%= @pathway.percent %>%</strong> of the way through.
+  <% if @next %><br>Next up: Step <%= @next[:step].ordinal_word %> — <%= @next[:step].title %><% if @next[:lesson] %>: "<%= @next[:lesson].title %>"<% elsif @next[:assessment] %>: <%= @next[:assessment].title %><% end %>.<% end %>
+</td></tr></table>
+<% unless %w[7d 14d].include?(@stage) %>
+  <% if @course.summary.present? %><p style="margin:0 0 16px;"><%= @course.summary %></p><% end %>
+  <% if @course.intro? %><p style="margin:0 0 16px;">At the end is our monthly All In Sunday Gathering, where we move from information to relationship — meeting our pastors and leaders, praying together, and helping you find your next steps in the life of Encounter.</p><% end %>
+<% end %>
+<%= render "mailer_shared/button", url: @cta_url, label: "Continue #{@course.title}" %>
+<p style="margin:0;">Cheering you on,<br>The All In team at <%= AllIn::SETTINGS[:church_name] %></p>

@@ -1,0 +1,16 @@
+Hi <%= @user.first_name %>,
+
+Welcome to <%= @course.title %>! We're grateful you said yes, and we can't wait to walk this with you.
+<% if @course.summary.present? %>
+<%= @course.summary %>
+<% end %>
+<% if @course.steps.any? %>
+What's ahead:
+<% @course.steps.each_with_index do |s, i| %><%= i + 1 %>. <%= s.title %> — <%= s.description %>
+<% end %><% end %>
+You're all set to start whenever you're ready. Your progress saves as you go.
+
+Start the course: <%= @cta_url %>
+
+See you inside,
+The All In team at <%= AllIn::SETTINGS[:church_name] %>

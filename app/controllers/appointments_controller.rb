@@ -1,4 +1,5 @@
 class AppointmentsController < ApplicationController
+  include RequiresIntroEnrollment
   before_action :require_unlocked
 
   def show
@@ -11,6 +12,7 @@ class AppointmentsController < ApplicationController
     @appointment.update!(status: "scheduled", meeting_preference: params[:meeting_preference].presence,
                          scheduled_at: params[:scheduled_at].presence)
     current_user.update!(pathway_completed_at: Time.current) if current_user.pathway_completed_at.nil?
+    current_user.enrollment_for(Course.intro)&.mark_completed!
     PlanningCenterHandoffJob.perform_later(current_user.id) if ENV["PCO_APP_ID"].present?
     redirect_to root_path, notice: "You're all in. See you at the gathering."
   end

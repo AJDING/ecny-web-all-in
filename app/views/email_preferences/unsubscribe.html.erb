@@ -1,0 +1,13 @@
+<% page_title "Email reminders" %>
+<div class="mx-auto max-w-md px-5">
+  <h1 class="h-page">Email reminders</h1>
+  <div class="card mt-8 p-6 md:p-8 text-center">
+    <% if @user.email_reminders %>
+      <p class="text-ink/90">Stop reminder emails to <strong><%= @user.email %></strong>? You'll still get emails you ask for, like password resets.</p>
+      <%= button_to "Stop reminder emails", email_unsubscribe_path(token: params[:token]), method: :post, class: "btn-go mt-6", form_class: "inline" %>
+    <% else %>
+      <p class="font-bold">You won't get reminder emails anymore.</p>
+      <p class="text-mute text-sm mt-2">Changed your mind? Turn them back on any time in Account Settings.</p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<p style="margin:0 0 16px;">Hi <%= @user.first_name %>,</p>
+<p style="margin:0 0 16px;"><%= @copy[:opener].call(@user) %></p>
+<% if @tailored %>
+  <p style="margin:0 0 12px;">When you finished <%= @intro&.title || "Intro" %>, here's what you discovered about how God designed you:</p>
+  <% @strengths.each do |assessment, top| %>
+    <p style="margin:0 0 6px;"><strong><%= assessment.title %>:</strong> <%= top.map(&:first).join(", ") %></p>
+  <% end %>
+  <% serve = @strengths.flat_map { |a, top| top.flat_map { |cat, _| Array(a.category_info(cat)[:serve]) } }.uniq.first(4) %>
+  <% if serve.any? %><p style="margin:12px 0 0;">Those strengths fit naturally with: <%= serve.join(", ") %>. We'd love to help you take a step into one of them.</p><% end %>
+  <% growth = @growth.flat_map(&:last).first(4) %>
+  <% if growth.any? %><p style="margin:12px 0 0;">You also told us you'd like to grow in <%= growth.to_sentence %> — keep an eye out for new courses on exactly that.</p><% end %>
+  <% if @other_courses.any? %>
+    <p style="margin:16px 0 6px;">Courses open now:</p>
+    <ul style="margin:0;padding-left:20px;"><% @other_courses.each do |c| %><li><%= c.title %></li><% end %></ul>
+  <% end %>
+<% else %>
+  <p style="margin:0 0 8px;">On All In you can:</p>
+  <ul style="margin:0 0 16px;padding-left:20px;">
+    <li style="margin-bottom:6px;">Hear Pastors Zack and Rachelle share the story of how God brought Encounter to Rochester.</li>
+    <li style="margin-bottom:6px;">Discover how you connect with God, how you're gifted, and how you're wired.</li>
+    <li>RSVP for the monthly All In Sunday Gathering to meet our pastors, receive prayer, and find your place.</li>
+  </ul>
+  <p style="margin:0;">It all starts with <%= @intro&.title || "Intro" %> — a few short videos you can watch at your own pace.</p>
+<% end %>
+<%= render "mailer_shared/button", url: @cta_url, label: (@tailored ? "See what's next" : "Go to All In") %>
+<p style="margin:0;">You are loved, you belong, and there is a place for you here.<br><br>The All In team at <%= AllIn::SETTINGS[:church_name] %></p>

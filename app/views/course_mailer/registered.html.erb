@@ -1,0 +1,12 @@
+<p style="margin:0 0 16px;">Hi <%= @user.first_name %>,</p>
+<p style="margin:0 0 16px;">Welcome to <strong><%= @course.title %></strong>! We're grateful you said yes, and we can't wait to walk this with you.</p>
+<% if @course.summary.present? %><p style="margin:0 0 16px;"><%= @course.summary %></p><% end %>
+<% if @course.steps.any? %>
+  <p style="margin:0 0 8px;">What's ahead:</p>
+  <ol style="margin:0 0 16px;padding-left:20px;">
+    <% @course.steps.each do |s| %><li style="margin-bottom:6px;"><strong><%= s.title %></strong> — <%= s.description %></li><% end %>
+  </ol>
+<% end %>
+<p style="margin:0 0 16px;">You're all set to start whenever you're ready. Your progress saves as you go, so you can do a little at a time.</p>
+<%= render "mailer_shared/button", url: @cta_url, label: "Start the course" %>
+<p style="margin:0;">See you inside,<br>The All In team at <%= AllIn::SETTINGS[:church_name] %></p>

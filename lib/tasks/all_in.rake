@@ -23,4 +23,10 @@ namespace :all_in do
     u.update!(pathway_completed_at: nil)
     puts "Reset #{u.full_name}."
   end
+
+  desc "Send inactivity reminder emails (run daily by the Render cron job). DRY_RUN=1 to only count."
+  task send_reminders: :environment do
+    log = InactivityReminders.run!(dry_run: ENV["DRY_RUN"].present?)
+    puts "Reminders#{' (dry run)' if ENV['DRY_RUN'].present?}: #{log.empty? ? 'none due' : log.map { |k, v| "#{k}=#{v}" }.join(', ')}"
+  end
 end

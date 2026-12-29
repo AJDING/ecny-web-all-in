@@ -1,0 +1,15 @@
+Hi <%= @user.first_name %>,
+
+<%= @copy[:opener].call(@user) %>
+<% if @tailored %>
+When you finished <%= @intro&.title || "Intro" %>, here's what you discovered about how God designed you:
+<% @strengths.each do |assessment, top| %>- <%= assessment.title %>: <%= top.map(&:first).join(", ") %>
+<% end %><% growth = @growth.flat_map(&:last).first(4) %><% if growth.any? %>
+You also told us you'd like to grow in <%= growth.to_sentence %>.
+<% end %><% else %>
+On All In you can hear our story, discover how God designed you, and RSVP for the monthly All In Sunday Gathering. It all starts with <%= @intro&.title || "Intro" %>.
+<% end %>
+<%= @tailored ? "See what's next" : "Go to All In" %>: <%= @cta_url %>
+
+You are loved, you belong, and there is a place for you here.
+The All In team at <%= AllIn::SETTINGS[:church_name] %>

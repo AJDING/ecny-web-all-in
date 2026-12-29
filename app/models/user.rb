@@ -11,6 +11,10 @@ class User < ApplicationRecord
   has_many :growth_interests, dependent: :destroy
   has_one  :appointment, dependent: :destroy
   has_many :user_visits, dependent: :delete_all
+  has_many :enrollments, dependent: :destroy
+  has_many :reminder_deliveries, dependent: :delete_all
+
+  after_create_commit :send_welcome_email
 
   validates :first_name, :last_name, presence: true
   normalizes :first_name, :last_name, with: ->(v) { v.strip }
@@ -34,6 +38,10 @@ class User < ApplicationRecord
 
   private
 
+  def send_welcome_email
+    AllInMailer.welcome(self).deliver_later
+  end
+
   def compose_phone
     return if @phone_number.nil?
     digits = @phone_number.gsub(/\D/, "")
@@ -54,6 +62,15 @@ class User < ApplicationRecord
 
   def pathway = @pathway ||= Pathway.new(self)          # the Intro course
   def activity = @activity ||= UserActivity.new(self)  # home-page metrics
+
+  def enrollment_for(course) = course && enrollments.find { |e| e.course_id == course.id }
+  def enrolled?(course)      = enrollment_for(course).present?
+
+  # Last time they were on the site at all (falls back to sign-up time).
+  def last_active_at = [user_visits.maximum(:last_seen_at), created_at].compact.max
+
+  # Signed, non-expiring token for the one-click "stop reminder emails" link.
+  def unsubscribe_token = signed_id(purpose: :unsubscribe)
 
   # ---- Profile: what the assessments say about this person ----
   # Top categories across every completed assessment: [[assessment, [[category, score], ...]], ...]

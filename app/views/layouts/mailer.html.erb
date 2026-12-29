@@ -1,3 +1,28 @@
 <!DOCTYPE html>
-<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /></head>
-<body style="font-family:Helvetica,Arial,sans-serif;color:#111"><%= yield %></body></html>
+<html>
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+  </head>
+  <body style="margin:0;padding:0;background:#eef1f8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f8;padding:32px 12px;">
+      <tr><td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;">
+          <tr><td style="background:#050914;padding:22px 28px;" align="left">
+            <img src="https://<%= ENV.fetch('APP_HOST', 'allin.encounterny.com') %>/icon-192.png" width="44" height="44" alt="Encounter Church" style="display:inline-block;vertical-align:middle;border:0;">
+            <span style="display:inline-block;vertical-align:middle;margin-left:12px;font-family:Georgia,'Times New Roman',serif;font-size:18px;color:#ffffff;">All In · <%= AllIn::SETTINGS[:church_name] %></span>
+          </td></tr>
+          <tr><td style="padding:32px 28px 8px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.6;color:#1a2238;">
+            <%= yield %>
+          </td></tr>
+          <tr><td style="padding:24px 28px 28px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7593;border-top:1px solid #e3e7f1;">
+            <%= AllIn::SETTINGS[:church_name] %> · 3355 Union St, North Chili, NY<br>
+            Questions? Reply to this email or write to <a href="mailto:<%= AllIn::SETTINGS[:church_email] %>" style="color:#3B6FE8;"><%= AllIn::SETTINGS[:church_email] %></a>.
+            <% if @unsubscribe_url %><br><a href="<%= @unsubscribe_url %>" style="color:#6b7593;">Stop reminder emails</a><% end %>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </body>
+</html>
