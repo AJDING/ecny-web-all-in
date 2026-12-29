@@ -175,7 +175,7 @@ seed_assessment(
   description: "Discover the ways you most naturally connect with God.",
   intro: "There is one way to God — through Jesus — but in Jesus there are many ways to connect with Him. This shows you yours, so your daily encounters can be personal, not borrowed.",
   categories: {
-    "Worship" => { summary: "You meet God most in adoration — singing, lifting your hands, lingering in a worship set long after the band has stopped. Presence is your language.", serve: ["Worship team", "Pre-service prayer", "Sunday atmosphere"] },
+    "Worship" => { summary: "You meet God most in adoration — singing, lifting your hands, lingering in His presence long after the band has stopped. At Encounter our first ministry is to God, and presence is your language.", serve: ["Worship team", "Pre-service prayer", "Sunday atmosphere"] },
     "The Word" => { summary: "Scripture is where God speaks to you clearly. Reading, memorizing, and sitting with a passage brings you alive.", serve: ["Encounter Group leader", "Grow Nights", "Encounter Kids teaching"] },
     "Prayer & Intercession" => { summary: "You connect with God by talking with Him — and by standing in the gap for others. Prayer isn't a task for you; it's home.", serve: ["Prayer team", "Pre-service prayer", "Altar ministry"] },
     "Solitude & Stillness" => { summary: "You hear God best when everything else is quiet. Silence, sabbath, and unhurried time restore you.", serve: ["Prayer chapel", "Care & follow-up", "Behind-the-scenes serving"] },
@@ -188,13 +188,13 @@ seed_assessment(
   questions: [
     ["Worship", "I lose track of time during worship."],
     ["Worship", "Singing to God is the quickest way for me to feel close to Him."],
-    ["Worship", "A great worship set stays with me for days."],
+    ["Worship", "I sense God's manifest presence most clearly when I worship."],
     ["The Word", "I feel most connected to God after reading the Bible."],
     ["The Word", "I underline, memorize, or write out scriptures."],
-    ["The Word", "A single verse can change my whole day."],
+    ["The Word", "Scripture reminds me who I am in Christ — a son or daughter of God, not just a forgiven sinner."],
     ["Prayer & Intercession", "Talking with God feels as natural as talking with a friend."],
     ["Prayer & Intercession", "I find myself praying for people I've just met."],
-    ["Prayer & Intercession", "I'd rather pray about a problem than talk about it."],
+    ["Prayer & Intercession", "Praying \"Your kingdom come, on earth as it is in heaven\" over my home, city, and world comes naturally to me."],
     ["Solitude & Stillness", "I need quiet to hear God clearly."],
     ["Solitude & Stillness", "I feel God's presence most when I'm alone and unhurried."],
     ["Solitude & Stillness", "Too much noise and activity drains my spiritual life."],
@@ -212,7 +212,7 @@ seed_assessment(
     ["Community & Conversation", "I grow faster with people than on my own."],
     ["Justice & Compassion", "I feel God's heart most when I'm with people who are hurting."],
     ["Justice & Compassion", "Injustice makes me want to act, not just pray."],
-    ["Justice & Compassion", "I sense God's presence in hospitals, shelters, and hard places."]
+    ["Justice & Compassion", "I want people of every background and neighborhood in our city to encounter the love of God."]
   ]
 )
 
@@ -238,7 +238,9 @@ seed_assessment(
     "Mercy" => { summary: "You feel what others feel and move toward the hurting with tenderness.", serve: ["Care & follow-up", "Benevolence", "Hospital visits"] },
     "Prophecy" => { summary: "God gives you words, pictures, and impressions for people and the church — and you share them with love.", serve: ["Prophetic team", "Altar ministry", "Prayer team"] },
     "Shepherding" => { summary: "You nurture people over time — protecting, feeding, and walking with them.", serve: ["Encounter Group leader", "Encounter Kids / YTH", "Care team"] },
-    "Teaching" => { summary: "You make truth clear. Explaining scripture so people understand and change is your joy.", serve: ["Grow Nights", "Encounter Kids / YTH teaching", "Encounter Group teaching"] }
+    "Teaching" => { summary: "You make truth clear. Explaining scripture so people understand and change is your joy.", serve: ["Grow Nights", "Encounter Kids / YTH teaching", "Encounter Group teaching"] },
+    "Miracles" => { summary: "You expect God to do what only He can do — and you're bold to ask Him for it. Signs and wonders following the gospel isn't theory to you.", serve: ["Altar ministry", "Prayer team", "Outreach"] },
+    "Tongues & Interpretation" => { summary: "You pray in the Spirit and are sensitive to how God speaks through tongues and their interpretation to build up the church.", serve: ["Prayer team", "Pre-service prayer", "Intercession team"] }
   },
   questions: [
     ["Administration", "I enjoy organizing people, tasks, and details so a goal actually gets reached."],
@@ -288,7 +290,13 @@ seed_assessment(
     ["Shepherding", "I'd rather go deep with a few than wide with many."],
     ["Teaching", "I enjoy studying scripture so I can explain it to others."],
     ["Teaching", "People tell me they understand things better after I explain them."],
-    ["Teaching", "I pay attention to how a truth is communicated, not just what it is."]
+    ["Teaching", "I pay attention to how a truth is communicated, not just what it is."],
+    ["Miracles", "I've seen God do something only He could do after I prayed."],
+    ["Miracles", "I expect signs and wonders to follow when the gospel is shared."],
+    ["Miracles", "I'm bold to ask God for breakthrough in situations that look impossible."],
+    ["Tongues & Interpretation", "I pray in the Spirit in a language I haven't learned."],
+    ["Tongues & Interpretation", "Praying in tongues builds me up and helps me pray when I don't know what to say."],
+    ["Tongues & Interpretation", "When tongues are spoken in a gathering, I often sense what God is saying through them."]
   ]
 )
 

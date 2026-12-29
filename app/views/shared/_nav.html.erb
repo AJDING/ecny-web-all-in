@@ -4,10 +4,10 @@
       <%= image_tag "ec-logo-ring.png", alt: "Encounter Church", class: "h-11 w-11" %>
     <% end %>
     <nav class="ml-auto flex items-center gap-5 text-sm font-semibold">
-      <%= link_to "FAQ", faq_path, class: "btn-link" %>
       <% if user_signed_in? %>
         <%= link_to "Home", root_path, class: "btn-link #{'!text-ink' if current_page?(root_path)}" %>
         <%= link_to "Courses", courses_path, class: "btn-link #{'!text-ink' if controller_name == 'courses' || controller_name == 'progress'}" %>
+        <%= link_to "FAQ", faq_path, class: "btn-link #{'!text-ink' if current_page?(faq_path)}" %>
         <%= link_to "Admin", admin_root_path, class: "btn-link" if current_user.admin? %>
 
         <%# Avatar menu: <details> gives us a click-to-open dropdown with no JavaScript. %>
@@ -27,6 +27,7 @@
           </div>
         </details>
       <% else %>
+        <%= link_to "FAQ", faq_path, class: "btn-link" %>
         <%= link_to "Sign in", new_user_session_path, class: "btn-link" %>
         <%= link_to "Start", new_user_registration_path, class: "btn-go !py-2 !px-4" %>
       <% end %>
