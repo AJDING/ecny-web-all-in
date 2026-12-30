@@ -1,4 +1,5 @@
 class Assessment < ApplicationRecord
+  include TitleParam   # URL = the title
   belongs_to :step
   has_many :questions, -> { order(:position) }, dependent: :destroy
   has_many :assessment_results, dependent: :destroy
@@ -6,7 +7,6 @@ class Assessment < ApplicationRecord
   validates :position, :slug, :title, presence: true
   scope :ordered, -> { order(:position) }
 
-  def to_param = slug
   def question_count = questions.size
 
   # Returns [[category, score], ...] sorted high to low for a result.

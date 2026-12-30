@@ -1,6 +1,5 @@
 class Users::RegistrationsController < Devise::RegistrationsController
   include AuthPopup
-  skip_before_action :open_in_popup, except: :new   # only the Register form is a popup; Account Settings stays a page
 
   protected
 

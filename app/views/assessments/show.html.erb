@@ -1,7 +1,7 @@
 <% page_title @assessment.title %>
 <% done = @existing&.complete? %>
 <div class="mx-auto w-full max-w-6xl px-5">
-  <p class="text-sm"><%= link_to "← #{Course.second_steps&.title || 'Your Design'}", (Course.second_steps ? course_path(Course.second_steps) : my_progress_path), class: "btn-link" %></p>
+  <p class="text-sm"><%= link_to "← #{Course.second_steps&.title || 'Your Design'}", (Course.second_steps ? course_path(Course.second_steps) : intro_course_path), class: "btn-link" %></p>
   <p class="kicker text-center mt-4">YOUR DESIGN · GIFTED TO SERVE</p>
   <h1 class="h-step text-center mt-1"><%= @assessment.title %></h1>
   <p class="lead text-center mt-3 max-w-[60ch] mx-auto"><%= @assessment.intro.presence || @assessment.description %></p>

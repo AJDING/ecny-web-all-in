@@ -66,6 +66,8 @@ class User < ApplicationRecord
   public
 
   def full_name = "#{first_name} #{last_name}"
+  # Admin URLs show the person's name: /admin/people/42-jane-doe (User.find still reads the id).
+  def to_param  = persisted? ? [id, full_name.parameterize].reject(&:blank?).join("-") : nil
   def initials  = "#{first_name.first}#{last_name.first}".upcase
 
   def completed?(lesson) = completed_lesson_ids.include?(lesson.id)

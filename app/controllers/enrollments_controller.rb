@@ -2,7 +2,7 @@
 # still work. Paid courses are refused until online payment is set up (the card shows a payment dialog).
 class EnrollmentsController < ApplicationController
   def create
-    course = Course.listed.find_by!(slug: params[:course_id])
+    course = Course.listed.find_by_param!(params[:course_id])
     return redirect_back(fallback_location: courses_path, alert: "#{course.title} isn't open for registration yet.") unless course.open?
     return redirect_back(fallback_location: courses_path, alert: "Online payment isn't available yet. Contact #{settings[:church_email]} to register for #{course.title}.") if course.paid?
 

@@ -1,7 +1,7 @@
 <%# course: Course; compact: true for the smaller Home list %>
 <% viewer = user_signed_in? ? current_user : nil %>
 <% enrollment = viewer&.enrollment_for(course) %>
-<% locked = course.open? && course.locked_for?(viewer) %>
+<% locked = viewer.present? && course.open? && course.locked_for?(viewer) %>   <%# visitors who aren't logged in see every course, unblurred %>
 <% p = enrollment && course.open? && course.steps.any? ? course.pathway_for(current_user) : nil %>
 <% done = enrollment&.completed? || p&.complete?; pct = p ? p.percent : 0 %>
 <% state = if course.coming_soon? then "COMING SOON"
@@ -69,8 +69,8 @@
     </span>
     <% if locked %>
       <span class="btn-ghost !py-2 opacity-60">Locked</span>
-    <% elsif course.open? && !user_signed_in? %>
-      <%= link_to (course.paid? ? "Register · #{course.price_label}" : "Complete Course"), new_user_registration_path, class: "btn-go !py-2", data: { action: "auth-modal#open" } %>
+    <% elsif !user_signed_in? %>
+      <%# no button until they're logged in %>
     <% elsif course.open? && course.self_check? %>
       <%= link_to (enrollment ? "Check in" : "Complete Course"), self_check_path, class: "btn-go !py-2" %>
     <% elsif course.open? %>

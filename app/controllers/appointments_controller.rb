@@ -22,6 +22,6 @@ class AppointmentsController < ApplicationController
   def require_unlocked
     return if current_user.admin?
     return if pathway.meet_unlocked?
-    redirect_to my_progress_path, alert: "Finish the videos to unlock the gathering RSVP."
+    redirect_to intro_course_path, alert: "Finish the videos to unlock the gathering RSVP."
   end
 end

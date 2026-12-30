@@ -4,7 +4,7 @@ class Admin::AssessmentsController < Admin::BaseController
   end
 
   def show
-    @assessment = Assessment.find_by!(slug: params[:id])
+    @assessment = Assessment.find_by_param!(params[:id])
     @questions  = @assessment.questions
     @interest_counts = GrowthInterest.where(assessment: @assessment).group(:category).count
   end

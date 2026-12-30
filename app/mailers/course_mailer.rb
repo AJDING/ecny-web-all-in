@@ -4,7 +4,7 @@ class CourseMailer < ApplicationMailer
     @enrollment = enrollment
     @user   = enrollment.user
     @course = enrollment.course
-    @cta_url = app_url("/courses/#{@course.slug}")
+    @cta_url = app_url("/#{@course.to_param}")
     mail to: @user.email, subject: "You're registered: #{@course.title}"
   end
 
@@ -17,7 +17,7 @@ class CourseMailer < ApplicationMailer
     @early  = (ReminderSchedule.find(stage)&.duration || 1.month) < 1.month
     @pathway = @course.pathway_for(@user)
     @next    = @pathway.next_step if @pathway.seeded?
-    @cta_url = app_url("/courses/#{@course.slug}")
+    @cta_url = app_url("/#{@course.to_param}")
     @unsubscribe_url = app_url("/email/unsubscribe?token=#{@user.unsubscribe_token}")
     mail to: @user.email, subject: @copy[:subject].call(@user, @course)
   end

@@ -2,7 +2,7 @@
 # Replaces the set for that assessment each time (checkboxes on the results page).
 class GrowthInterestsController < ApplicationController
   def update
-    assessment = Assessment.find_by!(slug: params[:id])
+    assessment = Assessment.find_by_param!(params[:id])
     valid  = assessment.categories.keys
     chosen = Array(params[:categories]).map(&:to_s) & valid
 

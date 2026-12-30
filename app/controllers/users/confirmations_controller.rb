@@ -4,14 +4,9 @@
 #   can't confirm one account while a different account stays logged in.
 class Users::ConfirmationsController < Devise::ConfirmationsController
   include AuthPopup
-  skip_before_action :open_in_popup, except: :new
 
   # The "Check your email" screen shown in the popup after registering (and after resending).
   def sent
-    unless turbo_frame_request?   # opened directly: show Home with this screen in the popup
-      flash[:auth] = request.fullpath
-      return redirect_to(root_path)
-    end
     @email = session[:pending_confirmation_email]
     flash.now[:notice] = nil      # this screen already says what Devise's notice would
   end

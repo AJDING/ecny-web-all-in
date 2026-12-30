@@ -3,10 +3,13 @@ class ApplicationController < ActionController::Base
   before_action :configure_permitted_parameters, if: :devise_controller?
   after_action  :track_visit
 
-  helper_method :pathway, :settings
+  helper_method :pathway, :settings, :intro_course_path
 
   def pathway  = current_user.pathway
   def settings = AllIn::SETTINGS
+
+  # "My Progress" lives on the Intro course page: /intro-all-in-first-steps
+  def intro_course_path = (c = Course.intro) ? course_path(c) : courses_path
 
   protected
 

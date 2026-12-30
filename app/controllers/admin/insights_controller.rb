@@ -24,7 +24,7 @@ class Admin::InsightsController < Admin::BaseController
       @count    = results.map(&:user_id).uniq.size
       @full     = true
     else
-      @assessment = Assessment.find_by!(slug: params[:id])
+      @assessment = Assessment.find_by_param!(params[:id])
       rs          = results.select { |r| r.assessment_id == @assessment.id }
       @title      = @assessment.title
       @subtitle   = "Average score per category across everyone who completed this assessment."

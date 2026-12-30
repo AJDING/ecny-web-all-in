@@ -2,7 +2,7 @@
 class Admin::UserCoursesController < Admin::BaseController
   def show
     @user   = User.find(params[:user_id])
-    @course = Course.includes(steps: [:lessons, :assessments]).find_by!(slug: params[:id])
+    @course = Course.includes(steps: [:lessons, :assessments]).find_by_param!(params[:id])
     @progress = CourseProgress.new(@course)
     @row = @progress.row_for(@user)
     return redirect_to(admin_user_path(@user), alert: "#{@user.first_name} isn't registered for #{@course.title}.") unless @row

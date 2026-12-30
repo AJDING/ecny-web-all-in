@@ -4,11 +4,11 @@ class Admin::LessonsController < Admin::BaseController
   end
 
   def edit
-    @lesson = Lesson.find_by!(slug: params[:id])
+    @lesson = Lesson.find_by_param!(params[:id])
   end
 
   def update
-    @lesson = Lesson.find_by!(slug: params[:id])
+    @lesson = Lesson.find_by_param!(params[:id])
     if @lesson.update(lesson_params)
       redirect_to admin_lessons_path, notice: "Saved #{@lesson.title}."
     else

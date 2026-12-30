@@ -13,4 +13,5 @@
     <div class="mt-6"><%= yield %></div>
   </div>
 <% end %>
-<%= @auth_embedded ? body : turbo_frame_tag("auth") { body } %>
+<%# On a full page (direct link) the forms act as normal pages; in the popup they stay inside it. %>
+<%= @auth_embedded ? body : turbo_frame_tag("auth", target: (turbo_frame_request? ? nil : "_top")) { body } %>

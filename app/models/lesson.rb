@@ -1,4 +1,5 @@
 class Lesson < ApplicationRecord
+  include TitleParam   # URL = the title
   KINDS = %w[video text].freeze
 
   belongs_to :step
@@ -11,7 +12,6 @@ class Lesson < ApplicationRecord
   scope :ordered,   -> { order(:position) }
   scope :published, -> { where(published: true) }
 
-  def to_param = slug
   def video? = kind == "video"
   def text?  = kind == "text"
   def video_ready? = video? && vimeo_id.present?

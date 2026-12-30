@@ -1,4 +1,5 @@
 class Course < ApplicationRecord
+  include TitleParam   # URL = the course title, e.g. /intro-all-in-first-steps
   STATUSES = %w[open coming_soon hidden].freeze
   INTRO_SLUG = "intro".freeze
   SECOND_STEPS_SLUG = "second-steps".freeze   # "Your Design: Gifted to Serve" — the three assessments (slug kept from its first name)
@@ -21,7 +22,6 @@ class Course < ApplicationRecord
   def self.second_steps = find_by(slug: SECOND_STEPS_SLUG)
   def self.self_check   = find_by(slug: SELF_CHECK_SLUG)
 
-  def to_param = slug
   def open?        = status == "open"
   def coming_soon? = status == "coming_soon"
   def intro?       = slug == INTRO_SLUG

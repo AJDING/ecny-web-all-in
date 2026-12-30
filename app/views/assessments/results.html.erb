@@ -75,5 +75,5 @@
     <p class="mt-4"><%= link_to "Change my answers", assessment_path(@assessment), class: "btn-go !py-2" %></p>
   </details>
 
-  <p class="mt-8 text-center"><%= link_to "Back to Your Design", (Course.second_steps ? course_path(Course.second_steps) : my_progress_path), class: "btn-ghost" %></p>
+  <p class="mt-8 text-center"><%= link_to "Back to Your Design", (Course.second_steps ? course_path(Course.second_steps) : intro_course_path), class: "btn-ghost" %></p>
 </div>

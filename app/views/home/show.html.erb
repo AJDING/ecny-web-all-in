@@ -24,8 +24,6 @@
       <div class="mt-4 md:mt-0 shrink-0">
         <% if user_signed_in? %>
           <%= link_to "Complete Course", course_path(@intro), class: "btn-go" %>
-        <% else %>
-          <%= link_to "Complete Course", new_user_registration_path, class: "btn-go", data: { action: "auth-modal#open" } %>
         <% end %>
       </div>
     </section>

@@ -7,7 +7,7 @@
        data-controller="vimeo"
        data-vimeo-complete-url-value="<%= complete_lesson_path(@lesson) %>"
        data-vimeo-completed-value="<%= @complete %>"
-       data-vimeo-next-url-value="<%= @next ? lesson_path(@next) : my_progress_path %>">
+       data-vimeo-next-url-value="<%= @next ? lesson_path(@next) : intro_course_path %>">
 
     <h2 class="text-xl font-extrabold"><%= @lesson.title %></h2>
     <p class="text-mute text-sm mt-1"><%= @lesson.description %></p>
@@ -34,12 +34,12 @@
       <% if @previous %>
         <%= link_to "Back", lesson_path(@previous), class: "btn-ghost" %>
       <% else %>
-        <%= link_to "Back", my_progress_path, class: "btn-ghost" %>
+        <%= link_to "Back", intro_course_path, class: "btn-ghost" %>
       <% end %>
       <span class="text-sm font-semibold text-mute" data-vimeo-target="status"><%= @complete ? "Complete" : "#{@index}/#{@total}" %></span>
 
       <% if @complete %>
-        <%= link_to "Next", (@next ? lesson_path(@next) : my_progress_path), class: "btn-go" %>
+        <%= link_to "Next", (@next ? lesson_path(@next) : intro_course_path), class: "btn-go" %>
       <% elsif @lesson.video? && @lesson.video_ready? %>
         <%# Enabled by the Stimulus controller when the video ends. %>
         <a href="#" class="btn-go pointer-events-none opacity-50" data-vimeo-target="next" disabled aria-disabled="true"

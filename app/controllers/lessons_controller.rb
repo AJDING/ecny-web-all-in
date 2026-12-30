@@ -18,20 +18,20 @@ class LessonsController < ApplicationController
     Appointment.find_or_create_by!(user: current_user) if pathway.meet_unlocked?   # shows in Admin → RSVPs as "unlocked"
     next_lesson = pathway.next_lesson_after(@lesson)
     respond_to do |format|
-      format.json { render json: { ok: true, next_url: next_lesson ? lesson_path(next_lesson) : my_progress_path } }
-      format.html { redirect_to next_lesson ? lesson_path(next_lesson) : my_progress_path, status: :see_other }
+      format.json { render json: { ok: true, next_url: next_lesson ? lesson_path(next_lesson) : intro_course_path } }
+      format.html { redirect_to next_lesson ? lesson_path(next_lesson) : intro_course_path, status: :see_other }
     end
   end
 
   private
 
   def set_lesson
-    @lesson = Lesson.published.find_by!(slug: params[:id])
+    @lesson = Lesson.published.find_by_param!(params[:id])
   end
 
   def require_unlocked
     return if current_user.admin?
     return if pathway.lesson_unlocked?(@lesson)
-    redirect_to my_progress_path, alert: "Finish the previous lessons to unlock this one."
+    redirect_to intro_course_path, alert: "Finish the previous lessons to unlock this one."
   end
 end

@@ -45,11 +45,11 @@ class AssessmentsController < ApplicationController
   # The assessments live in "Your Design: Gifted to Serve" (falls back to Intro before that course exists).
   def enrollment_course = Course.second_steps || Course.intro
   def pathway           = @course_pathway ||= enrollment_course.pathway_for(current_user)
-  def course_page       = enrollment_course&.second_steps? ? course_path(enrollment_course) : my_progress_path
+  def course_page       = enrollment_course&.second_steps? ? course_path(enrollment_course) : intro_course_path
   helper_method :course_page
 
   def set_assessment
-    @assessment = Assessment.find_by!(slug: params[:id])
+    @assessment = Assessment.find_by_param!(params[:id])
   end
 
   def require_unlocked
