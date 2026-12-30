@@ -15,10 +15,11 @@ class AssessmentsController < ApplicationController
 
   def create
     result = AssessmentResult.build_from(user: current_user, assessment: @assessment, answers: params.fetch(:answers, {}).to_unsafe_h)
+    existed = result.persisted? && result.completed_at_was.present?
     if result.complete? && result.save
       current_user.assessment_results.reset
       current_user.enrollment_for(pathway.course)&.mark_completed! if pathway.reload_if_possible.complete?
-      redirect_to results_assessment_path(@assessment), notice: "#{@assessment.title} complete."
+      redirect_to results_assessment_path(@assessment), notice: (existed ? "Your #{@assessment.title} answers were updated." : "#{@assessment.title} complete.")
     else
       @questions = @assessment.questions
       @existing  = result

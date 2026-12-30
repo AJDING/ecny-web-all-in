@@ -3,6 +3,7 @@
   <p class="kicker text-center">YOUR DESIGN · GIFTED TO SERVE</p>
   <h1 class="h-step text-center mt-1"><%= @assessment.title %></h1>
   <p class="lead text-center mt-2">Your top <%= @assessment.top_n %> — these become part of your profile</p>
+  <p class="text-center mt-4"><%= link_to "Review or change my answers", assessment_path(@assessment), class: "btn-ghost !py-2" %></p>
 
   <%# ---- Full picture: every category, ranked ---- %>
   <section class="card mt-8 p-6">
@@ -53,11 +54,26 @@
         <% end %>
       </ul>
       <div class="mt-6 flex items-center justify-between">
-        <%= link_to "Retake", assessment_path(@assessment), class: "btn-link" %>
+        <%= link_to "Change my answers", assessment_path(@assessment), class: "btn-link" %>
         <%= f.submit "Save to my profile", class: "btn-go" %>
       </div>
     <% end %>
   <% end %>
+
+  <%# ---- Every question and the answer given ---- %>
+  <details class="card mt-6 p-6 group">
+    <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
+      <span class="text-lg font-extrabold">Your answers (<%= @assessment.questions.size %>)</span>
+      <span class="text-sm text-glow group-open:hidden">Show</span><span class="text-sm text-glow hidden group-open:inline">Hide</span>
+    </summary>
+    <ol class="mt-4 divide-y divide-line text-sm">
+      <% @assessment.questions.each_with_index do |q, i| %>
+        <% v = @result.answers[q.id.to_s] %>
+        <li class="py-2 flex items-start justify-between gap-4"><span><span class="text-mute mr-1"><%= i + 1 %>.</span><%= q.text %> <span class="text-xs text-mute">(<%= q.category %>)</span></span><span class="shrink-0 font-semibold text-glow"><%= AssessmentResult::SCALE[v.to_i] || "—" %></span></li>
+      <% end %>
+    </ol>
+    <p class="mt-4"><%= link_to "Change my answers", assessment_path(@assessment), class: "btn-go !py-2" %></p>
+  </details>
 
   <p class="mt-8 text-center"><%= link_to "Back to Your Design", (Course.second_steps ? course_path(Course.second_steps) : my_progress_path), class: "btn-ghost" %></p>
 </div>

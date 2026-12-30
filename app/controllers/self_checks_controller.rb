@@ -25,10 +25,7 @@ class SelfChecksController < ApplicationController
   def create
     period = SelfCheck.period_for(@kind)
     @entry = entry_for(@kind, Date.current) || current_user.self_check_entries.new(kind: @kind, period_on: period)
-    raw = params.fetch(:answers, {}).permit!.to_h
-    @entry.answers = SelfCheck.questions(@kind).each_with_object({}) do |q, h|
-      h[q.key] = raw[q.key] == "yes" if %w[yes no].include?(raw[q.key])
-    end
+    @entry.answers = answers_from_params
     if @entry.save
       pathway = enrollment_course.pathway_for(current_user)
       current_user.enrollment_for(enrollment_course)&.mark_completed! if pathway.complete?
@@ -36,6 +33,24 @@ class SelfChecksController < ApplicationController
     else
       flash.now[:alert] = @entry.errors.full_messages.to_sentence
       render :new, status: :unprocessable_entity
+    end
+  end
+
+  # Change the answers of any past check-in (your own only).
+  def edit
+    @entry = current_user.self_check_entries.find(params[:id])
+    @kind  = @entry.kind
+  end
+
+  def update
+    @entry = current_user.self_check_entries.find(params[:id])
+    @kind  = @entry.kind
+    @entry.answers = answers_from_params
+    if @entry.save
+      redirect_to self_check_result_path(@entry), notice: "Your answers were updated."
+    else
+      flash.now[:alert] = @entry.errors.full_messages.to_sentence
+      render :edit, status: :unprocessable_entity
     end
   end
 
@@ -47,6 +62,13 @@ class SelfChecksController < ApplicationController
   private
 
   def enrollment_course = Course.self_check || Course.intro
+
+  def answers_from_params
+    raw = params.fetch(:answers, {}).permit!.to_h
+    SelfCheck.questions(@kind).each_with_object({}) do |q, h|
+      h[q.key] = raw[q.key] == "yes" if %w[yes no].include?(raw[q.key])
+    end
+  end
 
   def set_kind
     @kind = params[:kind].to_s

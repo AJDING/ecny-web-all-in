@@ -12,13 +12,13 @@ intro.update!(position: 1, status: "open", image_path: "courses/intro.jpg",
               summary: "Hear our story, meet our pastors and leaders, and take your first steps into the Encounter family.")
 
 soul = Course.find_or_initialize_by(slug: Course::SELF_CHECK_SLUG)
-soul.update!(position: 2, status: "open",
+soul.update!(position: 2, status: "open", image_path: "courses/soul-check.jpg",   # Facebook photo, Dec 2026 prayer night
              title: "Soul Check",
              subtitle: "A 1-minute daily check-in and a 3-minute weekly reflection",
              summary: "Simple yes-or-no questions to notice how you're doing in spirit, mind, heart, body, relationships and purpose. No scores: just encouragement, Scripture and a next step. Private to you.")
 
 second = Course.find_or_initialize_by(slug: Course::SECOND_STEPS_SLUG)
-second.update!(position: 3, status: "open",
+second.update!(position: 3, status: "open", image_path: "courses/your-design.jpg",   # Facebook photo: worship team serving
                title: "Your Design: Gifted to Serve",
                subtitle: "Three assessments · unlocks after Intro and Soul Check",
                summary: "Discover how God designed you to serve: how you connect with Him, how you're gifted, and how you're wired. Your results become your profile, with serve-team fits and areas to grow. (1 Peter 4:10)")

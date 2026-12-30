@@ -5,6 +5,11 @@
   <p class="kicker text-center mt-4">COURSE · ONGOING</p>
   <h1 class="h-page mt-1">Soul Check</h1>
   <p class="lead text-center mt-3 max-w-[60ch] mx-auto">A one-minute check-in each day and a three-minute reflection each week. Simple yes-or-no questions to notice how you're doing in spirit, mind, heart, body, relationships and purpose, with no scores, just next steps.</p>
+  <% if (sc_course = Course.self_check)&.image? %>
+    <div class="mt-6 overflow-hidden rounded-2xl border border-line aspect-[21/9]">
+      <%= image_tag sc_course.image_path, alt: "Worship and prayer at #{settings[:church_name]}", class: "h-full w-full object-cover", style: "object-position: 50% 30%" %>
+    </div>
+  <% end %>
   <p class="text-center text-sm italic text-glow mt-3">“I pray that you may enjoy good health and that all may go well with you, even as your soul is getting along well.” <span class="not-italic text-mute">— 3 John 1:2</span></p>
 
   <%# ---- Today / this week ---- %>

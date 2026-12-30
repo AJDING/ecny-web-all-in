@@ -1,0 +1,8 @@
+<% page_title "Change answers" %>
+<div class="mx-auto w-full max-w-5xl px-5">
+  <p class="text-sm"><%= link_to "← Back to this reflection", self_check_result_path(@entry), class: "btn-link" %></p>
+  <p class="kicker text-center mt-4">SOUL CHECK · <%= @entry.kind.upcase %> · <%= @entry.label.upcase %></p>
+  <h1 class="h-page mt-1">Review your answers</h1>
+  <p class="lead text-center mt-3 max-w-[56ch] mx-auto">Here's how you answered. If anything feels different now, change it and watch the summary update. Press Save to keep the changes.</p>
+  <%= render "self_checks/form", entry: @entry, url: self_check_entry_path(@entry), method: :patch %>
+</div>

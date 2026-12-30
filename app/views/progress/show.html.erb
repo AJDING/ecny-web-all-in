@@ -29,7 +29,13 @@
           <span class="node <%= { complete: "node-done", current: "node-go" }[item.status] %>">
             <% if item.status == :complete %><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><% end %>
           </span>
-          <%= render "shared/lesson_thumb", lesson: l, size: "" %>
+          <% if item.status == :locked && !current_user.admin? %>
+            <%= render "shared/lesson_thumb", lesson: l, size: "" %>
+          <% else %>
+            <%= link_to lesson_path(l), class: "shrink-0 rounded-md transition hover:opacity-90 hover:ring-2 hover:ring-royal", aria: { label: "Play #{l.title}" } do %>
+              <%= render "shared/lesson_thumb", lesson: l, size: "" %>
+            <% end %>
+          <% end %>
           <div class="flex-1 min-w-0">
             <h3 class="font-bold leading-snug"><%= (item.status == :locked && !current_user.admin?) ? l.title : link_to(l.title, lesson_path(l), class: "text-ink hover:text-glow") %></h3>
             <p class="text-sm text-mute mt-1"><%= l.description %></p>
@@ -99,6 +105,22 @@
     <p class="kicker">STEP <%= pw.meet_step.ordinal_word.upcase %></p>
     <h2 class="h-step mt-1"><%= pw.meet_step.title %></h2>
     <p class="lead mt-2"><%= pw.meet_step.description %></p>
+    <% if pw.course&.intro? && pw.learn_complete? %>
+      <% sc = Course.self_check; yd = Course.second_steps %>
+      <div class="mt-5 rounded-xl border border-royal/50 bg-royalink/20 p-4 md:p-5">
+        <p class="font-extrabold text-ink">Thank you for completing the First Steps video walkthroughs about our church!</p>
+        <p class="text-sm text-ink/90 mt-1.5 leading-relaxed">
+          Before you attend your RSVP'd <strong>Meet the Pastors</strong> info session, be sure to complete
+          <% if sc %><%= link_to sc.title, course_path(sc), class: "font-semibold underline" %><% else %>Soul Check<% end %>
+          and
+          <% if yd %><%= link_to yd.title, course_path(yd), class: "font-semibold underline" %><% else %>Your Design: Gifted to Serve<% end %>.
+          Your results become your profile and help our pastors get to know you and how God designed you to serve.
+        </p>
+        <% if yd&.locked_for?(current_user) %>
+          <p class="text-xs text-mute mt-2">🔒 <%= yd.title %> unlocks once you've RSVP'd below and done your first daily and weekly Soul Check.</p>
+        <% end %>
+      </div>
+    <% end %>
     <div class="mt-6 flex items-center justify-between gap-4">
       <p class="text-sm text-mute">
         <% if pw.complete? %>You've RSVP'd. We'll see you at the gathering.

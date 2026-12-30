@@ -10,6 +10,8 @@ Rails.application.routes.draw do
   # Soul Check (daily & weekly check-ins; answers private to the person)
   get  "soul-check",             to: "self_checks#show",   as: :self_check
   get  "soul-check/entries/:id", to: "self_checks#result", as: :self_check_result
+  get  "soul-check/entries/:id/edit", to: "self_checks#edit", as: :edit_self_check_entry
+  patch "soul-check/entries/:id", to: "self_checks#update", as: :self_check_entry
   get  "soul-check/:kind",       to: "self_checks#new",    as: :new_self_check, constraints: { kind: /daily|weekly/ }
   post "soul-check/:kind",       to: "self_checks#create", as: :self_check_entries, constraints: { kind: /daily|weekly/ }                           # Home dashboard: purpose, courses, your activity
   get  "next_step",   to: "dashboard#show"   # the single "My Next Step" card (Intro)

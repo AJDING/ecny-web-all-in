@@ -56,6 +56,20 @@
     </section>
   <% end %>
 
+  <%# ---- Every question and your answer ---- %>
+  <details class="card mt-6 p-5 md:p-6 group">
+    <summary class="cursor-pointer list-none flex items-center justify-between gap-3">
+      <span class="font-extrabold">Your answers (<%= e.questions.size %>)</span>
+      <span class="text-sm text-glow group-open:hidden">Show</span><span class="text-sm text-glow hidden group-open:inline">Hide</span>
+    </summary>
+    <ul class="mt-3 divide-y divide-line text-sm">
+      <% e.questions.each do |q| %>
+        <li class="py-2 flex items-start justify-between gap-4"><span><span class="text-xs text-mute mr-1"><%= SelfCheck::AREAS[q.area][:label] %> ·</span><%= q.text %></span><span class="shrink-0 font-bold <%= e.yes?(q.key) ? 'text-glow' : 'text-mute' %>"><%= e.yes?(q.key) ? "Yes" : "No" %></span></li>
+      <% end %>
+    </ul>
+    <p class="mt-4"><%= link_to "Change answers", edit_self_check_entry_path(e), class: "btn-go !py-2" %></p>
+  </details>
+
   <%# ---- A truth to carry ---- %>
   <section class="mt-6 rounded-2xl border border-royal/40 bg-royalink/20 p-6 text-center">
     <p class="kicker">A TRUTH TO CARRY</p>
@@ -66,7 +80,7 @@
 
   <div class="mt-8 flex flex-wrap justify-center gap-3">
     <%= link_to "Back to Soul Check", self_check_path, class: "btn-go" %>
-    <%= link_to "Change an answer", new_self_check_path(kind: e.kind), class: "btn-ghost" if e.period_on == SelfCheck.period_for(e.kind) %>
+    <%= link_to "Review or change answers", edit_self_check_entry_path(e), class: "btn-ghost" %>
   </div>
 
   <%= render "self_checks/support" %>
