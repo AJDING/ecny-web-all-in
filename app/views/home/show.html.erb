@@ -23,24 +23,24 @@
       </div>
       <div class="mt-4 md:mt-0 shrink-0">
         <% if user_signed_in? %>
-          <%= button_to "Register", course_enrollment_path(@intro), method: :post, class: "btn-go", form_class: "inline" %>
+          <%= link_to "Complete Course", course_path(@intro), class: "btn-go" %>
         <% else %>
-          <%= link_to "Register", new_user_registration_path, class: "btn-go", data: { action: "auth-modal#open" } %>
+          <%= link_to "Complete Course", new_user_registration_path, class: "btn-go", data: { action: "auth-modal#open" } %>
         <% end %>
       </div>
     </section>
   <% end %>
 
   <%# ---- Pick up where you left off ---- %>
-  <% if @next && @intro %>
+  <% if @next && @next_course %>
     <section class="card mt-10 p-6 md:flex md:items-center md:gap-6">
-      <% if @next[:lesson] || !@intro.image? %>
+      <% if @next[:lesson] || !@next_course.image? %>
         <%= render "shared/lesson_thumb", lesson: (@next[:lesson] || @next[:thumb]), size: "h-36 md:h-28 md:w-48" %>
       <% else %>
-        <div class="thumb h-36 md:h-28 md:w-48 overflow-hidden"><%= image_tag @intro.image_path, alt: "", class: "h-full w-full object-cover", style: "object-position: 50% 35%" %></div>
+        <div class="thumb h-36 md:h-28 md:w-48 overflow-hidden"><%= image_tag @next_course.image_path, alt: "", class: "h-full w-full object-cover", style: "object-position: 50% 35%" %></div>
       <% end %>
       <div class="mt-4 md:mt-0 flex-1 min-w-0">
-        <p class="kicker"><%= @intro.title.upcase %> · STEP <%= @next[:step].ordinal_word.upcase %></p>
+        <p class="kicker"><%= @next_course.title.upcase %> · STEP <%= @next[:step].ordinal_word.upcase %></p>
         <h2 class="text-xl font-extrabold mt-1"><%= @next[:step].title %></h2>
         <p class="text-sm text-mute mt-1"><%= @next[:progress] %></p>
       </div>
@@ -48,7 +48,30 @@
         <% if @next[:lesson] %><%= link_to @next[:cta], lesson_path(@next[:lesson]), class: "btn-go" %>
         <% elsif @next[:assessment] %><%= link_to @next[:cta], assessment_path(@next[:assessment]), class: "btn-go" %>
         <% elsif @next[:appointment] %><%= link_to @next[:cta], appointment_path, class: "btn-go" %>
+        <% elsif @next[:self_check] %><%= link_to @next[:cta], self_check_path, class: "btn-go" %>
         <% else %><%= link_to @next[:cta], my_plan_path, class: "btn-go" %><% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <%# ---- Soul Check: today's nudge ---- %>
+  <% if user_signed_in? && (sc = Course.self_check)&.open? %>
+    <% today = current_user.self_check_entries.daily.find_by(period_on: Date.current) %>
+    <% weekly_due = Date.current.sunday? && !current_user.self_check_entries.weekly.exists?(period_on: SelfCheck.period_for("weekly")) %>
+    <section class="card mt-6 p-5 md:flex md:items-center md:gap-6">
+      <div class="flex-1 min-w-0">
+        <p class="kicker">SOUL CHECK · <%= l(Date.current, format: :long).upcase %></p>
+        <h2 class="text-lg font-extrabold mt-1">
+          <% if weekly_due %>It's Sunday: time for your weekly reflection
+          <% elsif today %>You checked in today ✓
+          <% else %>How are you doing today?<% end %>
+        </h2>
+        <p class="text-sm text-mute mt-1"><%= today && !weekly_due ? "Thanks for pausing. Come back tomorrow." : "A quick yes-or-no check-in. No scores, just a next step. Private to you." %></p>
+      </div>
+      <div class="mt-4 md:mt-0 shrink-0">
+        <% if weekly_due %><%= link_to "Weekly check-in", new_self_check_path(kind: "weekly"), class: "btn-go" %>
+        <% elsif today %><%= link_to "See reflection", self_check_result_path(today), class: "btn-ghost" %>
+        <% else %><%= link_to "Check in", new_self_check_path(kind: "daily"), class: "btn-go" %><% end %>
       </div>
     </section>
   <% end %>

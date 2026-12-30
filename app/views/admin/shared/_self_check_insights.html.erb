@@ -1,0 +1,33 @@
+<%# Soul Check for admins: participation + anonymous topics. Never anyone's answers.
+    locals: sc (SelfCheckInsights), title (optional) %>
+<section class="card mt-3 p-4 print:p-3 break-inside-avoid">
+  <div class="flex items-baseline justify-between gap-3">
+    <h3 class="font-extrabold"><%= local_assigns[:title] || "Soul Check" %> · last 30 days</h3>
+    <span class="text-[11px] text-mute">🔒 Answers are private. Only anonymous totals are shown.</span>
+  </div>
+  <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3 print:gap-2 text-sm">
+    <div><p class="text-xs text-mute">People checking in</p><p class="text-xl font-extrabold tabular-nums"><%= sc.participants %></p><p class="text-[11px] text-mute"><%= sc.ever %> ever</p></div>
+    <div><p class="text-xs text-mute">Daily check-ins</p><p class="text-xl font-extrabold tabular-nums"><%= sc.daily_count %></p><p class="text-[11px] text-mute">Avg <%= num sc.avg_daily_per_participant %> per person</p></div>
+    <div><p class="text-xs text-mute">Weekly reflections</p><p class="text-xl font-extrabold tabular-nums"><%= sc.weekly_count %></p><p class="text-[11px] text-mute">Avg <%= num sc.avg_weekly_per_participant %> per person</p></div>
+    <div><p class="text-xs text-mute">Check-in days / person</p><p class="text-xl font-extrabold tabular-nums"><%= num sc.avg_daily_per_participant %></p><p class="text-[11px] text-mute">of the last 30</p></div>
+  </div>
+  <% if sc.enough_for_topics? %>
+    <h4 class="text-xs font-bold tracking-[.15em] text-mute uppercase mt-4">Encouragement topics</h4>
+    <p class="text-[11px] text-mute">How many people received a next step in each area. Areas with fewer than <%= SelfCheckInsights::MIN_GROUP %> people show as “fewer than <%= SelfCheckInsights::MIN_GROUP %>” so no one can be identified.</p>
+    <table class="mt-1 w-full text-xs">
+      <tbody>
+        <% sc.topics.each do |area, n| %>
+          <tr class="border-t border-line"><td class="py-1 pr-2 font-semibold w-1/4"><%= SelfCheck::AREAS[area][:label] %></td><td class="text-mute"><%= SelfCheck::AREAS[area][:blurb] %></td><td class="text-right tabular-nums"><%= n ? "#{n} people" : "fewer than #{SelfCheckInsights::MIN_GROUP}" %></td></tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if sc.recommendations.any? %>
+      <h4 class="text-xs font-bold tracking-[.15em] text-mute uppercase mt-4">Ideas for the church</h4>
+      <ul class="mt-1 space-y-1 text-sm">
+        <% sc.recommendations.each do |area, idea| %><li><strong><%= SelfCheck::AREAS[area][:label] %>:</strong> <span class="text-ink/90"><%= idea %></span></li><% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <p class="text-xs text-mute mt-3">Encouragement topics appear once at least <%= SelfCheckInsights::MIN_GROUP %> people have checked in during the last 30 days, to protect privacy.</p>
+  <% end %>
+</section>

@@ -1,0 +1,22 @@
+<%# One assessment's categories. locals: assessment, rows (InsightMetrics.category_stats), people, interests (optional hash) %>
+<section class="card p-4 print:p-3 break-inside-avoid">
+  <div class="flex items-baseline justify-between gap-3">
+    <h3 class="font-extrabold"><%= assessment.title %></h3>
+    <span class="text-xs text-mute"><%= people %> completed<span class="print:hidden"> · <%= link_to "Full report", admin_insight_path(assessment.slug), class: "btn-link text-xs" %></span></span>
+  </div>
+  <table class="mt-2 w-full text-xs">
+    <thead class="text-mute text-left"><tr><th class="py-1">Category</th><th class="w-2/5"></th><th class="text-right">Avg</th><th class="text-right" title="People whose highest score is this category">#1 for</th><th class="text-right">Highest</th><% if local_assigns[:interests] %><th class="text-right">Learn more</th><% end %></tr></thead>
+    <tbody>
+      <% rows.each do |r| %>
+        <tr class="border-t border-line">
+          <td class="py-1 pr-2 font-semibold"><%= r[:category] %></td>
+          <td class="pr-3"><div class="bar !h-1.5"><span style="width:<%= r[:avg].to_i %>%"></span></div></td>
+          <td class="text-right tabular-nums text-glow"><%= num(r[:avg], "%") %></td>
+          <td class="text-right tabular-nums"><%= r[:top_count] %></td>
+          <td class="text-right tabular-nums text-mute"><%= num(r[:high], "%") %></td>
+          <% if local_assigns[:interests] %><td class="text-right tabular-nums text-mute"><%= interests[[assessment.id, r[:category]]].to_i %></td><% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>

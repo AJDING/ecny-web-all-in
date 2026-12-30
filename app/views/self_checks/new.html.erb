@@ -1,0 +1,47 @@
+<% page_title(@kind == "weekly" ? "Weekly Soul Check" : "Daily Soul Check") %>
+<% questions = SelfCheck.questions(@kind) %>
+<div class="wrap">
+  <p class="text-sm"><%= link_to "← Soul Check", self_check_path, class: "btn-link" %></p>
+  <p class="kicker text-center mt-4">SOUL CHECK · <%= @kind.upcase %></p>
+  <h1 class="h-page mt-1"><%= @kind == "weekly" ? "How was your week?" : "How was today?" %></h1>
+  <p class="lead text-center mt-3 max-w-[56ch] mx-auto">
+    <%= questions.size %> quick yes-or-no questions, about <%= SelfCheck.minutes(@kind) %> minute<%= 's' if SelfCheck.minutes(@kind) > 1 %>. Go with your first answer. There's no score and nothing to get right.
+    <% if @entry.persisted? %><br><span class="text-xs">You've already checked in <%= @kind == "weekly" ? "this week" : "today" %>. Saving again updates it.</span><% end %>
+  </p>
+
+  <%= form_with url: self_check_entries_path(kind: @kind), method: :post, class: "card mt-8 p-4 md:p-6" do %>
+    <% questions.group_by(&:area).each do |area, qs| %>
+      <p class="kicker mt-4 first:mt-0 px-1"><%= SelfCheck::AREAS[area][:label].upcase %></p>
+      <ul class="mt-1 divide-y divide-line">
+        <% qs.each do |q| %>
+          <% current = @entry.answers[q.key] %>
+          <li class="py-3 px-1 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex-1 min-w-0">
+              <p class="text-ink/95 leading-snug" id="q-<%= q.key %>"><%= q.text %></p>
+              <% if q.info %>
+                <details class="mt-1 group">
+                  <summary class="inline-flex items-center gap-1 text-xs text-glow cursor-pointer select-none list-none" title="<%= q.info %>">
+                    <span class="inline-flex h-4 w-4 items-center justify-center rounded-full border border-glow/70 text-[10px] font-bold">i</span> What does this mean?
+                  </summary>
+                  <p class="mt-2 text-xs text-mute leading-relaxed max-w-[60ch]"><%= q.info %></p>
+                </details>
+              <% end %>
+            </div>
+            <div class="flex gap-2 shrink-0" role="radiogroup" aria-labelledby="q-<%= q.key %>">
+              <% [["yes", "Yes", true], ["no", "No", false]].each do |val, label, bool| %>
+                <label class="cursor-pointer">
+                  <input type="radio" name="answers[<%= q.key %>]" value="<%= val %>" class="peer sr-only" required <%= "checked" if current == bool %>>
+                  <span class="inline-flex w-16 justify-center rounded-lg border border-line bg-panel py-2 text-sm font-bold text-mute peer-checked:bg-royal peer-checked:border-royal peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-royal"><%= label %></span>
+                </label>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-line pt-5">
+      <p class="text-xs text-mute">🔒 Only you can see your answers. Church leaders only ever see anonymous totals.</p>
+      <%= submit_tag "See my reflection", class: "btn-go w-full sm:w-auto", data: { turbo_submits_with: "Saving…" } %>
+    </div>
+  <% end %>
+</div>

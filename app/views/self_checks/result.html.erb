@@ -1,0 +1,73 @@
+<% page_title "Your Soul Check" %>
+<% e = @entry; areas = e.by_area; nudges = e.nudges %>
+<div class="wrap">
+  <p class="text-sm"><%= link_to "← Soul Check", self_check_path, class: "btn-link" %></p>
+  <p class="kicker text-center mt-4">SOUL CHECK · <%= e.kind.upcase %> · <%= e.label.upcase %></p>
+  <h1 class="h-page mt-1">Thanks for checking in</h1>
+  <p class="lead text-center mt-3 max-w-[58ch] mx-auto">There's no score here, just a picture of where life feels full right now and where a little care could help. Patterns matter more than any one <%= e.kind == "weekly" ? "week" : "day" %>.</p>
+
+  <%# ---- Areas at a glance ---- %>
+  <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
+    <% areas.each do |area, (yes, total)| %>
+      <% full = yes == total %>
+      <div class="card p-4 <%= full ? 'border-royal/60' : '' %>">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-extrabold"><%= SelfCheck::AREAS[area][:label] %></p>
+          <span class="flex gap-1" aria-label="<%= yes %> of <%= total %> answered yes">
+            <% total.times do |i| %><span class="h-2.5 w-2.5 rounded-full <%= i < yes ? 'bg-royal' : 'border border-line' %>"></span><% end %>
+          </span>
+        </div>
+        <p class="text-xs text-mute mt-1"><%= SelfCheck::AREAS[area][:blurb] %></p>
+        <p class="text-sm mt-2 <%= full ? 'text-glow' : 'text-ink/90' %>"><%= full ? "Life-giving right now" : "Could use a little care" %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <%# ---- What's going well ---- %>
+  <% well = areas.select { |_, (y, t)| y == t }.keys %>
+  <% if well.any? %>
+    <section class="card mt-6 p-5 md:p-6">
+      <h2 class="font-extrabold">What's giving you life</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <% well.each do |a| %><li class="flex gap-2"><span class="text-glow">✓</span><span><strong><%= SelfCheck::AREAS[a][:label] %>.</strong> <span class="text-ink/90"><%= SelfCheck::AREAS[a][:affirm] %></span></span></li><% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <%# ---- Gentle next steps ---- %>
+  <% if nudges.any? %>
+    <section class="card mt-6 p-5 md:p-6">
+      <h2 class="font-extrabold">Gentle next steps</h2>
+      <p class="text-sm text-mute mt-1">Pick just one. Small, steady steps renew us more than big pushes, and God's grace meets you right where you are.</p>
+      <ol class="mt-4 space-y-4">
+        <% nudges.each do |q| %>
+          <li class="rounded-xl border border-line bg-panel/50 p-4">
+            <p class="text-xs font-bold tracking-[.15em] text-mute uppercase"><%= SelfCheck::AREAS[q.area][:label] %></p>
+            <p class="mt-1 text-ink/95 leading-relaxed"><%= q.nudge %></p>
+            <p class="mt-2 text-sm italic text-glow">“<%= q.verse.split(' — ').first %>” <span class="not-italic text-mute">— <%= q.verse.split(' — ').last %></span></p>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% else %>
+    <section class="card mt-6 p-5 md:p-6 text-center">
+      <h2 class="font-extrabold">Everything you checked is life-giving right now</h2>
+      <p class="text-sm text-mute mt-1">Celebrate that, and thank God for it. Keep the rhythm going, and look for someone you can encourage this <%= e.kind == "weekly" ? "week" : "day" %>.</p>
+    </section>
+  <% end %>
+
+  <%# ---- A truth to carry ---- %>
+  <section class="mt-6 rounded-2xl border border-royal/40 bg-royalink/20 p-6 text-center">
+    <p class="kicker">A TRUTH TO CARRY</p>
+    <p class="text-xl md:text-2xl font-extrabold mt-2">“<%= @truth[0] %>”</p>
+    <p class="text-sm text-mute mt-1"><%= @truth[1] %></p>
+    <p class="text-xs text-mute mt-3">Say it out loud a few times today. Renewing your mind is replacing a lie with the truth, again and again.</p>
+  </section>
+
+  <div class="mt-8 flex flex-wrap justify-center gap-3">
+    <%= link_to "Back to Soul Check", self_check_path, class: "btn-go" %>
+    <%= link_to "Change an answer", new_self_check_path(kind: e.kind), class: "btn-ghost" if e.period_on == SelfCheck.period_for(e.kind) %>
+  </div>
+
+  <%= render "self_checks/support" %>
+</div>

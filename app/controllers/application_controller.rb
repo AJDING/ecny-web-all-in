@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
 
   def configure_permitted_parameters
     devise_parameter_sanitizer.permit(:sign_up,        keys: %i[first_name last_name phone_country phone_number])
-    devise_parameter_sanitizer.permit(:account_update, keys: %i[first_name last_name phone_country phone_number email_reminders])
+    devise_parameter_sanitizer.permit(:account_update, keys: %i[first_name last_name phone_country phone_number email_reminders self_check_reminders])
   end
 
   def after_sign_in_path_for(resource) = stored_location_for(resource) || root_path

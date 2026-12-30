@@ -20,6 +20,11 @@
       <%= f.check_box :email_reminders, class: "mt-1 h-4 w-4 rounded border-line bg-panel text-royal" %>
       <span><span class="font-semibold">Reminder emails</span><span class="block text-xs text-mute mt-0.5">Occasional nudges when you've been away or have a course in progress. Password and account emails always send.</span></span>
     </label>
+    <div>
+      <%= f.label :self_check_reminders, "Soul Check reminders", class: "label" %>
+      <%= f.select :self_check_reminders, User::SELF_CHECK_REMINDERS.map { |k, v| [v, k] }, {}, class: "field" %>
+      <p class="text-xs text-mute mt-1">Daily = a 6pm nudge on days you haven't checked in, plus Sundays for the weekly reflection.</p>
+    </div>
     <div><%= f.label :current_password, "Current password (only needed to change your email)", class: "label" %><%= f.password_field :current_password, autocomplete: "current-password", class: "field" %></div>
     <%= f.submit "Save changes", class: "btn-go w-full" %>
   <% end %>

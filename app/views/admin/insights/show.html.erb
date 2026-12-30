@@ -1,16 +1,14 @@
-<p><%= link_to "← Insights", admin_insights_path, class: "btn-link" %></p>
-<div class="flex flex-wrap items-baseline justify-between gap-3 mt-2">
-  <h1 class="text-2xl font-extrabold"><%= @title %></h1>
-  <span class="text-sm text-mute"><%= @count %> <%= @full ? "people with results" : "completed" %></span>
-</div>
-<p class="text-mute text-sm mt-1"><%= @subtitle %></p>
+<% page_title @title %>
+<% back = (c = Course.second_steps) ? [c.title, admin_course_path(c)] : ["Insights", admin_insights_path] %>
+<%= render "admin/shared/report_header", title: @title, subtitle: "#{@subtitle} #{@count} #{@full ? 'people with results' : 'completed'}.",
+           filename: "All In - #{@title.delete(':()')} - #{Date.current}", back: back %>
 
 <% if @count.zero? %>
   <div class="card mt-8 p-8 text-center text-mute">No one has completed this yet.</div>
 <% else %>
   <% ranked = @rows.map { |r| [r[:label], r[:avg]] } %>
 
-  <section class="card mt-6 p-6">
+  <section class="card mt-6 print:mt-3 p-6 print:p-3 break-inside-avoid">
     <h2 class="text-lg font-extrabold">Average score per category</h2>
     <p class="text-mute text-sm mt-1">Highest average = where the whole pool is strongest. <% if @full %>Top 12 shown; the pie and the table below include all <%= ranked.size %>.<% end %></p>
     <%= render "shared/score_chart", ranked: (@full ? ranked.first(12) : ranked), highlight: @top_n %>
@@ -20,7 +18,7 @@
     <p class="text-xs text-mute mt-3">Each slice is that category's average as a share of the sum of all averages — the same "portions of one whole" view people see on their own results, applied to everyone at once.</p>
   </section>
 
-  <section class="card mt-6 p-6">
+  <section class="card mt-6 print:mt-3 p-6 print:p-3 break-inside-avoid">
     <h2 class="text-lg font-extrabold">Greatest capacity, by category</h2>
     <p class="text-mute text-sm mt-1">Everyone scoring <%= Admin::InsightsController::CAPACITY_THRESHOLD %>% or higher in each category — your first calls when a team needs someone with that strength. Names wrap as the list grows.</p>
     <table class="mt-4 w-full text-sm">

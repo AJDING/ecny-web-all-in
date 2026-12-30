@@ -14,26 +14,40 @@ class Admin::UsersController < Admin::BaseController
       format.csv do
         courses = Course.listed.to_a
         rows = User.order(:created_at).includes(:enrollments).map do |u|
-          p = Pathway.new(u)
           per_course = courses.map { |c| (e = u.enrollment_for(c)) ? "#{c.pathway_for(u).percent}%#{' (done)' if e.completed?}" : "not registered" }
           [u.first_name, u.last_name, u.email, u.phone, u.created_at.to_date, *per_course,
-           p.learn_complete?, p.assess_complete?, u.appointment&.status,
+           u.appointment&.status,
            u.strengths.map { |a, top| "#{a.title}: #{top.map(&:first).join('/')}" }.join(" | "),
            u.growth_areas.map { |a, cats| "#{a.title}: #{cats.join('/')}" }.join(" | ")]
         end
-        csv = (["First", "Last", "Email", "Phone", "Joined", *courses.map(&:title), "Step1 done", "Assessments done", "RSVP", "Strengths", "Learn more"].to_csv +
+        csv = (["First", "Last", "Email", "Phone", "Joined", *courses.map(&:title), "Gathering RSVP", "Strengths", "Learn more"].to_csv +
                rows.map(&:to_csv).join)
         send_data csv, filename: "all-in-people-#{Date.current}.csv"
       end
     end
   end
 
+  # Person insights: this person across all of All In, compared with everyone.
   def show
     @user     = User.find(params[:id])
-    @pathway  = Pathway.new(@user)
-    @results  = @user.assessment_results.includes(:assessment).select(&:complete?)
+    @overall  = OverallMetrics.new
+    @courses  = @user.enrollments.includes(:course).sort_by { |e| e.course.position.to_i }.map do |e|
+      cp = @overall.courses.find { |c| c.course.id == e.course_id } || CourseProgress.new(e.course)
+      [e.course, cp, cp.row_for(@user)]
+    end.select { |_, _, row| row }
+    rows = @courses.map(&:last)
+    @mine = {
+      registered:   rows.size,
+      completed:    rows.count { |r| r.status == :completed },
+      avg_progress: InsightMetrics.avg_i(rows.map(&:percent)),
+      avg_days:     InsightMetrics.avg_1(rows.map(&:days_to_complete)),
+      videos:       @user.lesson_completions.joins(:lesson).merge(Lesson.published).count,
+      assessments:  @user.assessment_results.where.not(completed_at: nil).count,
+      visit_days:   @overall.visit_days[@user.id].to_i,
+      check_ins:    @user.self_check_entries.where("period_on >= ?", 30.days.ago.to_date).count,   # count only, never answers
+      last_check_in: @user.self_check_entries.maximum(:period_on)
+    }
     @standing = CommunityStanding.new(@user).by_assessment
-    @courses  = @user.enrollments.includes(:course).map { |e| [e.course, e, e.course.pathway_for(@user)] }
     @notes    = @user.admin_notes.includes(:author).recent_first
   end
 end

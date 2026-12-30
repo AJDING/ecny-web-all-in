@@ -7,8 +7,8 @@
   <% if strengths.empty? %>
     <div class="card mt-8 p-8 text-center">
       <p class="font-bold">Your profile builds itself as you go</p>
-      <p class="text-mute mt-1">Finish the three assessments in Step Two and your strengths, serve-team fits, and growth areas appear here.</p>
-      <p class="mt-5"><%= link_to "Go to My Progress", my_progress_path, class: "btn-go" %></p>
+      <p class="text-mute mt-1">Finish the three assessments in Your Design: Gifted to Serve and your strengths, serve-team fits, and growth areas appear here.</p>
+      <p class="mt-5"><%= link_to "Go to Your Design", (Course.second_steps ? course_path(Course.second_steps) : my_progress_path), class: "btn-go" %></p>
     </div>
   <% else %>
     <%# ---- Summary strip ---- %>
@@ -79,6 +79,6 @@
     <% end %>
 
     <p class="mt-8 text-center text-sm text-mute">Bring this with you — the team will see it at your All In gathering.</p>
-    <p class="mt-3 text-center"><%= link_to "Back to My Progress", my_progress_path, class: "btn-ghost" %></p>
+    <p class="mt-3 text-center"><%= link_to "Back to Your Design", (Course.second_steps ? course_path(Course.second_steps) : my_progress_path), class: "btn-ghost" %></p>
   <% end %>
 </div>

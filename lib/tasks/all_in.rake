@@ -24,9 +24,11 @@ namespace :all_in do
     puts "Reset #{u.full_name}."
   end
 
-  desc "Send inactivity reminder emails (run daily by the Render cron job). DRY_RUN=1 to only count."
+  desc "Reminder emails (Render cron, twice a day). Morning run: inactivity reminders. Evening run (after noon Eastern): Soul Check. DRY_RUN=1 to only count; ONLY=inactivity|soul_check to force one."
   task send_reminders: :environment do
-    log = InactivityReminders.run!(dry_run: ENV["DRY_RUN"].present?)
-    puts "Reminders#{' (dry run)' if ENV['DRY_RUN'].present?}: #{log.empty? ? 'none due' : log.map { |k, v| "#{k}=#{v}" }.join(', ')}"
+    dry  = ENV["DRY_RUN"].present?
+    only = ENV["ONLY"].presence || (Time.current.hour < 12 ? "inactivity" : "soul_check")
+    log  = only == "soul_check" ? SelfCheckReminders.run!(dry_run: dry) : InactivityReminders.run!(dry_run: dry)
+    puts "#{only} reminders#{' (dry run)' if dry}: #{log.empty? ? 'none due' : log.map { |k, v| "#{k}=#{v}" }.join(', ')}"
   end
 end

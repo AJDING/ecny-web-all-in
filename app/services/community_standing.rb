@@ -3,13 +3,16 @@
 class CommunityStanding
   Row = Struct.new(:category, :score, :average, :percentile, :rank, :pool, keyword_init: true)
 
-  def initialize(user)
+  # only: limit to these assessments (e.g. one course's)
+  def initialize(user, only: nil)
     @user = user
+    @only = only&.map(&:id)
   end
 
   # [[assessment, [Row, …] sorted by the person's score high→low], …]
   def by_assessment
-    @user.assessment_results.includes(:assessment).select(&:complete?).sort_by { |r| r.assessment.position }.map do |mine|
+    @user.assessment_results.includes(:assessment).select(&:complete?)
+         .select { |r| @only.nil? || @only.include?(r.assessment_id) }.sort_by { |r| r.assessment.position }.map do |mine|
       pool = AssessmentResult.where(assessment_id: mine.assessment_id).where.not(completed_at: nil).pluck(:user_id, :scores)
       others = pool.reject { |uid, _| uid == @user.id }
       rows = mine.assessment.categories.keys.filter_map do |cat|

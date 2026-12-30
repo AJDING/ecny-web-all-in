@@ -1,13 +1,27 @@
 <%# course: Course; compact: true for the smaller Home list %>
-<% enrollment = user_signed_in? ? current_user.enrollment_for(course) : nil %>
+<% viewer = user_signed_in? ? current_user : nil %>
+<% enrollment = viewer&.enrollment_for(course) %>
+<% locked = course.open? && course.locked_for?(viewer) %>
 <% p = enrollment && course.open? && course.steps.any? ? course.pathway_for(current_user) : nil %>
 <% done = enrollment&.completed? || p&.complete?; pct = p ? p.percent : 0 %>
 <% state = if course.coming_soon? then "COMING SOON"
+           elsif locked then "LOCKED"
+           elsif course.self_check? && enrollment then "ONGOING"
            elsif done then "COMPLETED"
            elsif enrollment&.started? then "IN PROGRESS"
            elsif enrollment then "REGISTERED"
            else "COURSE" end %>
-<article class="card overflow-hidden flex flex-col <%= 'opacity-70' if course.coming_soon? %>">
+<article class="card overflow-hidden flex flex-col relative <%= 'opacity-70' if course.coming_soon? %>">
+  <% if locked %>
+    <%# Visible but blurred until the prerequisites are done %>
+    <div class="absolute inset-0 z-10 flex items-center justify-center p-6 bg-deep/30">
+      <div class="max-w-xs rounded-xl border border-line bg-deep/95 px-4 py-3 text-center shadow-lg">
+        <p class="text-sm font-extrabold">🔒 Unlocks soon</p>
+        <p class="text-xs text-mute mt-1 leading-relaxed">Complete <%= course.prerequisites.map(&:title).to_sentence %> first.</p>
+      </div>
+    </div>
+  <% end %>
+  <div class="flex flex-col flex-1 <%= 'blur-[3px] pointer-events-none select-none' if locked %>" <%= 'aria-hidden=true' if locked %>>
   <% if course.image? %>
     <div class="relative <%= local_assigns[:compact] ? 'h-36' : 'h-48' %>">
       <%= image_tag course.image_path, alt: "", class: "h-full w-full object-cover", style: "object-position: 50% 35%" %>
@@ -19,7 +33,7 @@
     <div class="min-w-0">
       <p class="kicker"><%= state %></p>
       <h3 class="text-xl font-extrabold mt-1 leading-snug">
-        <%= enrollment && course.open? ? link_to(course.title, course_path(course), class: "text-ink hover:text-glow") : course.title %>
+        <%= enrollment && course.open? && !locked ? link_to(course.title, course_path(course), class: "text-ink hover:text-glow") : course.title %>
       </h3>
       <% if course.subtitle.present? %><p class="text-sm text-mute mt-1"><%= course.subtitle %></p><% end %>
     </div>
@@ -50,26 +64,30 @@
 
   <div class="flex items-center justify-between gap-3 mt-auto">
     <span class="text-xs text-mute">
-      <% if course.steps.any? %><%= course.lesson_count %> videos · <%= course.assessment_count %> assessments · <%= course.steps.size %> steps<% end %>
+      <% if course.self_check? %>Daily: 10 questions · Weekly: 16 questions
+      <% elsif course.steps.any? %><%= [("#{course.lesson_count} videos" if course.lesson_count.positive?), ("#{course.assessment_count} assessments" if course.assessment_count.positive?), (course.gathering? ? "gathering RSVP" : nil)].compact.join(" · ") %><% end %>
     </span>
-    <% if course.open? && !user_signed_in? %>
-      <%= link_to (course.paid? ? "Register · #{course.price_label}" : "Register"), new_user_registration_path, class: "btn-go !py-2", data: { action: "auth-modal#open" } %>
+    <% if locked %>
+      <span class="btn-ghost !py-2 opacity-60">Locked</span>
+    <% elsif course.open? && !user_signed_in? %>
+      <%= link_to (course.paid? ? "Register · #{course.price_label}" : "Complete Course"), new_user_registration_path, class: "btn-go !py-2", data: { action: "auth-modal#open" } %>
+    <% elsif course.open? && course.self_check? %>
+      <%= link_to (enrollment ? "Check in" : "Complete Course"), self_check_path, class: "btn-go !py-2" %>
     <% elsif course.open? %>
       <% if enrollment.nil? && course.paid? %>
         <button type="button" class="btn-go !py-2" onclick="document.getElementById('pay-<%= course.slug %>').showModal()">Register · <%= course.price_label %></button>
-      <% elsif enrollment.nil? %>
-        <%= button_to "Register", course_enrollment_path(course), method: :post, class: "btn-go !py-2", form_class: "inline" %>
-      <% elsif !enrollment.started? %>
-        <%= link_to "Start course", course_path(course), class: "btn-go !py-2" %>
+      <% elsif enrollment.nil? || !enrollment.started? %>
+        <%= link_to "Complete Course", course_path(course), class: "btn-go !py-2" %>
       <% else %>
         <%= link_to (done ? "Review" : "Continue"), course_path(course), class: "btn-go !py-2" %>
       <% end %>
     <% end %>
   </div>
   </div>
+  </div>
 </article>
 
-<% if course.paid? && enrollment.nil? && user_signed_in? %>
+<% if course.paid? && enrollment.nil? && user_signed_in? && !locked %>
   <%# Payment dialog. Online payment isn't connected yet; the Pay button stays off until it is. %>
   <dialog id="pay-<%= course.slug %>" class="w-[min(92vw,28rem)] rounded-2xl border border-line bg-deep p-0 text-ink backdrop:bg-black/70">
     <form method="dialog" class="p-6 md:p-7">

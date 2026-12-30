@@ -7,6 +7,20 @@ class Enrollment < ApplicationRecord
   def completed? = completed_at.present?
   def in_progress? = started? && !completed?
 
+  # Registers (once) and sends the welcome-to-the-course email. Returns the enrollment.
+  def self.enroll!(user, course, start: false)
+    e = find_or_initialize_by(user: user, course: course)
+    if e.new_record?
+      e.registered_at = Time.current
+      e.started_at = Time.current if start
+      e.save!
+      CourseMailer.registered(e).deliver_later
+    end
+    e
+  rescue ActiveRecord::RecordNotUnique
+    find_by!(user: user, course: course)
+  end
+
   def mark_started!   = (update!(started_at: Time.current) unless started?)
   def mark_completed! = (update!(completed_at: Time.current) unless completed?)
 
@@ -18,7 +32,8 @@ class Enrollment < ApplicationRecord
       started_at,
       user.lesson_completions.where(lesson_id: lesson_ids).maximum(:created_at),
       user.assessment_results.where(assessment_id: assessment_ids).maximum(:updated_at),
-      (course.intro? ? user.appointment&.updated_at : nil)
+      (course.intro? ? user.appointment&.updated_at : nil),
+      (course.self_check? ? user.self_check_entries.maximum(:updated_at) : nil)
     ].compact.max
   end
 end

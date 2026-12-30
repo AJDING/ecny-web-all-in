@@ -1,0 +1,10 @@
+<p style="margin:0 0 16px;">Hi <%= @user.first_name %>,</p>
+<% if @kind == "weekly" %>
+  <p style="margin:0 0 16px;">It's Sunday, a good day to pause. Your weekly Soul Check is 16 quick yes-or-no questions about how you're doing in spirit, mind, heart, body, relationships and purpose. No scores, just a moment to notice and a next step or two.</p>
+<% else %>
+  <p style="margin:0 0 16px;">Take one minute before the day ends: ten quick yes-or-no questions to notice how today went with God, yourself and others. There's no right or wrong, only a gentle next step.</p>
+<% end %>
+<%= render "mailer_shared/button", url: @cta_url, label: (@kind == "weekly" ? "Start my weekly Soul Check" : "Start today's Soul Check") %>
+<p style="margin:0 0 4px;font-style:italic;color:#3a4566;">"<%= @truth[0] %>" — <%= @truth[1] %></p>
+<p style="margin:20px 0 0;">With you,<br>The All In team at <%= AllIn::SETTINGS[:church_name] %></p>
+<p style="margin:24px 0 0;font-size:12px;color:#7a849c;">Your answers are private: only you can see them. <a href="<%= @settings_url %>" style="color:#7a849c;">Change how often you get these</a> · <a href="<%= @unsubscribe_url %>" style="color:#7a849c;">Stop Soul Check emails</a></p>

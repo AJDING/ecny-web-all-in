@@ -1,40 +1,98 @@
-<p><%= link_to "← People", admin_users_path, class: "btn-link" %></p>
-<h1 class="text-2xl font-extrabold mt-2"><%= @user.full_name %></h1>
-<p class="text-mute text-sm mt-1"><%= @user.email %> <%= "· #{@user.phone_display}" if @user.phone_display.present? %> · joined <%= l @user.created_at, format: :long %><%= " · last here #{time_ago_in_words(@user.last_active_at)} ago" if @user.last_active_at %></p>
+<% page_title @user.full_name %>
+<% o = @overall %>
+<%= render "admin/shared/report_header", title: @user.full_name, subtitle: "Person insights · across all of All In",
+           filename: "All In - #{@user.full_name} - #{Date.current}", back: ["People", admin_users_path] %>
+<p class="text-mute text-xs mt-1 print:mt-0"><%= @user.email %> <%= "· #{@user.phone_display}" if @user.phone_display.present? %> · joined <%= l @user.created_at, format: :long %><%= " · last here #{time_ago_in_words(@user.last_active_at)} ago" if @user.last_active_at %></p>
 
-<%# ---- Courses ---- %>
-<h2 class="text-lg font-extrabold mt-8">Courses</h2>
+<%# ---- This person vs everyone ---- %>
+<div class="mt-5 print:mt-2 grid grid-cols-2 sm:grid-cols-3 gap-3 print:gap-2">
+  <%= render "admin/shared/stat", label: "Courses registered", value: @mine[:registered], note: versus(@mine[:registered], o.avg_courses_per_person) %>
+  <%= render "admin/shared/stat", label: "Courses completed", value: @mine[:completed], note: versus(@mine[:completed], o.avg_completed_per_person) %>
+  <%= render "admin/shared/stat", label: "Average progress", value: num(@mine[:avg_progress], "%"), note: versus(@mine[:avg_progress], o.avg_progress, unit: "%") %>
+  <%= render "admin/shared/stat", label: "Avg days to complete", value: num(@mine[:avg_days]), note: versus(@mine[:avg_days], o.avg_days_to_complete) %>
+  <%= render "admin/shared/stat", label: "Videos watched", value: @mine[:videos], note: versus(@mine[:videos], o.avg_videos) %>
+  <%= render "admin/shared/stat", label: "Assessments completed", value: @mine[:assessments], note: versus(@mine[:assessments], o.avg_assessments) %>
+  <%= render "admin/shared/stat", label: "Visit days (30 days)", value: @mine[:visit_days], note: versus(@mine[:visit_days], o.avg_visit_days) %>
+  <%= render "admin/shared/stat", label: "Soul Check check-ins (30 days)", value: @mine[:check_ins], note: "#{versus(@mine[:check_ins], o.avg_check_ins)}#{" · last #{l @mine[:last_check_in], format: :short}" if @mine[:last_check_in]} · answers stay private" %>
+  <%= render "admin/shared/stat", label: "Gathering RSVP", value: (@user.appointment&.scheduled? ? @user.appointment.status.humanize : "Not yet"), note: "#{o.rsvps} people have RSVP'd" %>
+</div>
+
+<%# ---- Each course ---- %>
+<h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-8 print:mt-4">Courses</h2>
 <% if @courses.empty? %>
-  <p class="text-mute text-sm mt-2">Not registered for any course yet.</p>
+  <div class="card mt-2 p-6 text-center text-mute text-sm">Not registered for any course yet.</div>
 <% else %>
-  <div class="mt-3 grid gap-4 md:grid-cols-2">
-    <% @courses.each do |course, enrollment, p| %>
-      <section class="card p-5">
-        <div class="flex items-baseline justify-between gap-3">
-          <h3 class="font-extrabold"><%= link_to course.title, admin_course_path(course), class: "text-ink hover:text-glow" %></h3>
-          <span class="text-xl font-extrabold text-glow tabular-nums"><%= p.percent %>%</span>
-        </div>
-        <div class="bar mt-2"><span style="width:<%= p.percent %>%"></span></div>
-        <p class="text-xs text-mute mt-2">
-          Registered <%= l enrollment.registered_at.to_date, format: :long %>
-          <%= " · started #{l enrollment.started_at.to_date, format: :long}" if enrollment.started_at %>
-          <%= " · completed #{l enrollment.completed_at.to_date, format: :long}" if enrollment.completed_at %>
-          <% if (last = enrollment.last_activity_at) %> · last step <%= time_ago_in_words(last) %> ago<% end %>
-        </p>
-        <% if course.intro? %>
-          <ul class="mt-3 space-y-1 text-sm">
-            <li class="flex justify-between"><span>Step One · videos</span><span class="text-mute"><%= p.lessons_done %>/<%= p.lessons_total %></span></li>
-            <li class="flex justify-between"><span>Step Two · assessments</span><span class="text-mute"><%= p.assessments_done %>/<%= p.assessments.size %></span></li>
-            <li class="flex justify-between"><span>Step Three · gathering RSVP</span><span class="text-mute"><%= @user.appointment ? @user.appointment.status.humanize : "—" %></span></li>
-          </ul>
+  <div class="card mt-2 p-4 print:p-3 overflow-x-auto">
+    <table class="w-full text-sm print:text-xs">
+      <thead class="text-mute text-left text-xs"><tr><th class="py-1.5">Course</th><th>Status</th><th class="w-1/5">Progress</th><th class="text-right">Course avg</th><th class="text-right">Registered</th><th class="text-right">Days to finish</th><th class="text-right">Course avg</th><th class="text-right">Last step</th></tr></thead>
+      <tbody>
+        <% @courses.each do |course, cp, row| %>
+          <tr class="border-t border-line">
+            <td class="py-1.5 font-semibold"><%= link_to course.title, admin_user_course_path(@user, course), class: "text-ink hover:text-glow" %></td>
+            <td><%= status_label(row.status) %></td>
+            <td><div class="flex items-center gap-2"><div class="bar flex-1"><span style="width:<%= row.percent %>%"></span></div><span class="tabular-nums text-glow w-9 text-right"><%= row.percent %>%</span></div></td>
+            <td class="text-right tabular-nums text-mute"><%= cp.average_percent %>%</td>
+            <td class="text-right text-mute"><%= l row.enrollment.registered_at.to_date, format: :short %></td>
+            <td class="text-right tabular-nums"><%= num row.days_to_complete %></td>
+            <td class="text-right tabular-nums text-mute"><%= num cp.avg_days_to_complete %></td>
+            <td class="text-right text-mute"><%= row.last_active_at ? "#{time_ago_in_words(row.last_active_at)} ago" : "—" %></td>
+          </tr>
         <% end %>
-      </section>
-    <% end %>
+      </tbody>
+    </table>
+    <p class="text-[11px] text-mute mt-2 print:hidden">Open a course for this person's step-by-step detail and scores.</p>
   </div>
 <% end %>
 
+<%# ---- Growth ---- %>
+<% growth = @user.growth_areas %>
+<% if growth.any? %>
+  <section class="card p-4 print:p-3 mt-6 print:mt-3 break-inside-avoid">
+    <h2 class="font-extrabold">Wants to learn more about</h2>
+    <p class="text-sm text-mute mt-1">Self-selected on the results pages — bring these up at the gathering.</p>
+    <ul class="mt-3 space-y-1 text-sm">
+      <% growth.each do |a, cats| %><li><span class="text-mute"><%= a.title %>:</span> <%= cats.join(", ") %></li><% end %>
+    </ul>
+  </section>
+<% end %>
+
+<%# ---- Where they stand in the church community ---- %>
+<% if @standing.any? %>
+  <h2 class="text-lg font-extrabold mt-8 print:mt-4">Where <%= @user.first_name %> stands in the church</h2>
+  <p class="text-mute text-sm mt-1">Each score next to the church average for everyone who completed that assessment. "Higher than" is the share of other people <%= @user.first_name %> outscores; it appears once at least one other person has finished.</p>
+  <% @standing.each do |assessment, rows| %>
+    <section class="card p-4 print:p-3 mt-3 break-inside-avoid">
+      <div class="flex items-baseline justify-between gap-3">
+        <h3 class="font-extrabold"><%= assessment.title %></h3>
+        <span class="text-xs text-mute"><%= rows.first&.pool.to_i %> people completed</span>
+      </div>
+      <table class="mt-2 w-full text-sm print:text-xs">
+        <thead class="text-mute text-left text-xs"><tr><th class="py-1.5 w-1/4">Category</th><th class="w-2/5">Score vs church average</th><th class="text-right">Score</th><th class="text-right">Average</th><th class="text-right">Higher than</th><th class="text-right">Rank</th></tr></thead>
+        <tbody>
+          <% rows.each do |r| %>
+            <tr class="border-t border-line">
+              <td class="py-2 font-semibold"><%= r.category %></td>
+              <td class="pr-4">
+                <div class="relative h-2.5 rounded bg-panel">
+                  <span class="absolute inset-y-0 left-0 rounded bg-royal" style="width:<%= r.score %>%"></span>
+                  <span class="absolute -top-1 -bottom-1 w-0.5 bg-glow" style="left:<%= r.average %>%" title="Church average <%= r.average %>%"></span>
+                </div>
+              </td>
+              <td class="text-right tabular-nums text-glow"><%= r.score %>%</td>
+              <td class="text-right tabular-nums text-mute"><%= r.average %>%</td>
+              <td class="text-right tabular-nums"><%= r.percentile ? "#{r.percentile}% of people" : "—" %></td>
+              <td class="text-right tabular-nums text-mute"><%= r.rank %> of <%= r.pool %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="text-xs text-mute mt-2">Blue bar = <%= @user.first_name %>'s score · light marker = church average</p>
+    </section>
+  <% end %>
+<% end %>
+
 <%# ---- Private notes ---- %>
-<section id="notes" class="card p-5 mt-8">
+<section id="notes" class="print:hidden card p-5 mt-8">
   <div class="flex items-baseline justify-between gap-3">
     <h2 class="text-lg font-extrabold">Notes</h2>
     <span class="text-xs text-mute">Only admins can see these. <%= @user.first_name %> never does.</span>
@@ -60,49 +118,3 @@
   <% end %>
 </section>
 
-<%# ---- Growth ---- %>
-<% growth = @user.growth_areas %>
-<% if growth.any? %>
-  <section class="card p-5 mt-6">
-    <h2 class="font-extrabold">Wants to learn more about</h2>
-    <p class="text-sm text-mute mt-1">Self-selected on the results pages — bring these up at the gathering.</p>
-    <ul class="mt-3 space-y-1 text-sm">
-      <% growth.each do |a, cats| %><li><span class="text-mute"><%= a.title %>:</span> <%= cats.join(", ") %></li><% end %>
-    </ul>
-  </section>
-<% end %>
-
-<%# ---- Where they stand in the church community ---- %>
-<% if @standing.any? %>
-  <h2 class="text-lg font-extrabold mt-10">Where <%= @user.first_name %> stands in the church</h2>
-  <p class="text-mute text-sm mt-1">Each score next to the church average for everyone who completed that assessment. "Higher than" is the share of other people <%= @user.first_name %> outscores; it appears once at least one other person has finished.</p>
-  <% @standing.each do |assessment, rows| %>
-    <section class="card p-5 mt-4">
-      <div class="flex items-baseline justify-between gap-3">
-        <h3 class="font-extrabold"><%= assessment.title %></h3>
-        <span class="text-xs text-mute"><%= rows.first&.pool.to_i %> people completed</span>
-      </div>
-      <table class="mt-3 w-full text-sm">
-        <thead class="text-mute text-left text-xs"><tr><th class="py-1.5 w-1/4">Category</th><th class="w-2/5">Score vs church average</th><th class="text-right">Score</th><th class="text-right">Average</th><th class="text-right">Higher than</th><th class="text-right">Rank</th></tr></thead>
-        <tbody>
-          <% rows.each do |r| %>
-            <tr class="border-t border-line">
-              <td class="py-2 font-semibold"><%= r.category %></td>
-              <td class="pr-4">
-                <div class="relative h-2.5 rounded bg-panel">
-                  <span class="absolute inset-y-0 left-0 rounded bg-royal" style="width:<%= r.score %>%"></span>
-                  <span class="absolute -top-1 -bottom-1 w-0.5 bg-glow" style="left:<%= r.average %>%" title="Church average <%= r.average %>%"></span>
-                </div>
-              </td>
-              <td class="text-right tabular-nums text-glow"><%= r.score %>%</td>
-              <td class="text-right tabular-nums text-mute"><%= r.average %>%</td>
-              <td class="text-right tabular-nums"><%= r.percentile ? "#{r.percentile}% of people" : "—" %></td>
-              <td class="text-right tabular-nums text-mute"><%= r.rank %> of <%= r.pool %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-      <p class="text-xs text-mute mt-2">Blue bar = <%= @user.first_name %>'s score · light marker = church average</p>
-    </section>
-  <% end %>
-<% end %>

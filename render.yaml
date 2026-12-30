@@ -49,12 +49,13 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
 
-  # Daily reminder emails (inactivity + unfinished courses). 14:00 UTC = 9am Eastern (10am in summer).
+  # Reminder emails, twice a day. 14:00 UTC = 9am Eastern: inactivity + unfinished courses.
+  # 23:00 UTC = 6pm Eastern (7pm in summer): Soul Check daily / Sunday weekly nudges.
   - type: cron
     name: all-in-reminders
     runtime: docker
     plan: starter
-    schedule: "0 14 * * *"
+    schedule: "0 14,23 * * *"
     startCommand: bin/rails all_in:send_reminders
     envVars:
       - key: DATABASE_URL

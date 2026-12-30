@@ -15,6 +15,7 @@ class LessonsController < ApplicationController
   def complete
     LessonCompletion.find_or_create_by!(user: current_user, lesson: @lesson)
     pathway.reload_if_possible
+    Appointment.find_or_create_by!(user: current_user) if pathway.meet_unlocked?   # shows in Admin → RSVPs as "unlocked"
     next_lesson = pathway.next_lesson_after(@lesson)
     respond_to do |format|
       format.json { render json: { ok: true, next_url: next_lesson ? lesson_path(next_lesson) : my_progress_path } }

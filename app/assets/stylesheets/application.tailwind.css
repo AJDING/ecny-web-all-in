@@ -76,3 +76,25 @@
   .video { @apply relative w-full overflow-hidden rounded-xl bg-black border border-line; aspect-ratio: 16 / 9; }
   .video iframe { @apply absolute inset-0 h-full w-full; }
 }
+
+/* ---------- Print / "Export PDF" (Admin → Insights) ----------
+   White page, dark text, compact spacing, menus hidden. Bars keep their color. */
+@media print {
+  @page { size: letter; margin: 12mm 11mm; }
+  html { color-scheme: light; }
+  body { background: #fff !important; color: #111827 !important; font-size: 11px; }
+  body::before { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
+  .card { background: #fff !important; border-color: #d9dee8 !important; border-radius: 10px; }
+  .card, tr, .break-inside-avoid { break-inside: avoid; }
+  h1, h2, h3, td, th, p, span, li, .text-ink, .text-ink\/90 { color: #111827; }
+  .text-mute, .kicker { color: #5b6478 !important; }
+  .text-glow { color: #1d4ed8 !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  .border-line, tr, thead, tbody, header { border-color: #e3e7ef !important; }
+  .bg-panel, .bg-deep, .bg-night, .bg-panel\/60 { background: #eef1f6 !important; }
+  .bar { background: #e6eaf2 !important; }
+  .bar > span, .bg-royal { background: #3B6FE8 !important; }
+  .bg-glow { background: #0f172a !important; }
+  .flex-1 { min-height: 0; }
+}

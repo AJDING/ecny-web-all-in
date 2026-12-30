@@ -12,10 +12,13 @@ class User < ApplicationRecord
   has_many :user_visits, dependent: :delete_all
   has_many :enrollments, dependent: :destroy
   has_many :reminder_deliveries, dependent: :delete_all
+  has_many :self_check_entries, dependent: :delete_all                                     # private to the person
   has_many :admin_notes, dependent: :delete_all                                            # notes about this person
   has_many :authored_admin_notes, class_name: "AdminNote", foreign_key: :author_id, dependent: :nullify
 
 
+  SELF_CHECK_REMINDERS = { "daily" => "Daily and weekly", "weekly" => "Weekly only (Sundays)", "off" => "Off" }.freeze
+  validates :self_check_reminders, inclusion: { in: SELF_CHECK_REMINDERS.keys }
   validates :first_name, :last_name, presence: true
   normalizes :first_name, :last_name, with: ->(v) { v.strip }
   validates :phone_country, inclusion: { in: CountryCodes::LIST.map { |_, iso, _| iso } }

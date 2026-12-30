@@ -1,5 +1,5 @@
 <h1 class="text-2xl font-extrabold">Gathering RSVPs</h1>
-<p class="text-mute text-sm mt-1">Everyone who has unlocked Step Three. Status: unlocked = hasn't RSVP'd · scheduled = RSVP'd · completed = attended the gathering.</p>
+<p class="text-mute text-sm mt-1">Everyone who has finished the Intro videos. Status: unlocked = hasn't RSVP'd · scheduled = RSVP'd · completed = attended the gathering.</p>
 <div class="mt-6 space-y-3">
   <% @appointments.each do |a| %>
     <%= form_with model: [:admin, a], class: "card p-4 grid gap-3 md:grid-cols-[1.4fr_1fr_1fr_1fr_2fr_auto] md:items-end" do |f| %>
@@ -10,5 +10,5 @@
       <div><%= f.submit "Save", class: "btn-ghost !py-2" %></div>
     <% end %>
   <% end %>
-  <% if @appointments.empty? %><p class="text-mute">No one has reached Step Three yet.</p><% end %>
+  <% if @appointments.empty? %><p class="text-mute">No one has finished the Intro videos yet.</p><% end %>
 </div>

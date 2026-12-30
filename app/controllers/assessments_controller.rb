@@ -5,7 +5,7 @@ class AssessmentsController < ApplicationController
   before_action :require_unlocked, only: %i[show create]
 
   def index
-    redirect_to my_progress_path
+    redirect_to course_page
   end
 
   def show
@@ -17,7 +17,7 @@ class AssessmentsController < ApplicationController
     result = AssessmentResult.build_from(user: current_user, assessment: @assessment, answers: params.fetch(:answers, {}).to_unsafe_h)
     if result.complete? && result.save
       current_user.assessment_results.reset
-      Appointment.find_or_create_by!(user: current_user) if pathway.reload_if_possible.assess_complete?
+      current_user.enrollment_for(pathway.course)&.mark_completed! if pathway.reload_if_possible.complete?
       redirect_to results_assessment_path(@assessment), notice: "#{@assessment.title} complete."
     else
       @questions = @assessment.questions
@@ -41,6 +41,12 @@ class AssessmentsController < ApplicationController
 
   private
 
+  # The assessments live in "Your Design: Gifted to Serve" (falls back to Intro before that course exists).
+  def enrollment_course = Course.second_steps || Course.intro
+  def pathway           = @course_pathway ||= enrollment_course.pathway_for(current_user)
+  def course_page       = enrollment_course&.second_steps? ? course_path(enrollment_course) : my_progress_path
+  helper_method :course_page
+
   def set_assessment
     @assessment = Assessment.find_by!(slug: params[:id])
   end
@@ -48,6 +54,6 @@ class AssessmentsController < ApplicationController
   def require_unlocked
     return if current_user.admin?
     return if pathway.assessment_unlocked?(@assessment)
-    redirect_to my_progress_path, alert: "Finish Step One to unlock the assessments."
+    redirect_to course_page, alert: "Finish the videos to unlock the assessments."
   end
 end

@@ -9,7 +9,13 @@ class HomeController < ApplicationController
     @intro         = @courses.find(&:intro?) || Course.intro
     return unless user_signed_in?
     @intro_enrollment = current_user.enrollment_for(@intro)
-    @next          = pathway.next_step if pathway.seeded? && @intro_enrollment
+    # "Pick up where you left off": the first course (in order) they're registered for and haven't finished.
+    @next_course = @courses.find do |c|
+      e = current_user.enrollment_for(c)
+      e && !e.completed? && c.open? && c.steps.any? && !c.pathway_for(current_user).complete?
+    end
+    @next_course ||= @intro if @intro_enrollment && @intro&.steps&.any?
+    @next = @next_course&.pathway_for(current_user)&.next_step
     @activity      = current_user.activity
   end
 end

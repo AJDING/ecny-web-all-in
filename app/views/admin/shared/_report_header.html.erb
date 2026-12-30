@@ -1,0 +1,32 @@
+<%# Every Insights page: on screen, a back link + Export PDF; in the PDF, the All In / Encounter Church NY header.
+    locals: title, subtitle (optional), filename, back: [label, path] (optional) %>
+<div class="print:hidden flex flex-wrap items-center justify-between gap-3">
+  <div><% if local_assigns[:back] %><%= link_to "← #{back[0]}", back[1], class: "btn-link" %><% end %></div>
+  <div class="flex items-center gap-3">
+    <span class="hidden sm:inline text-xs text-mute">In the print window, choose “Save as PDF”.</span>
+    <button type="button" class="btn-ghost !py-2" data-controller="print" data-print-filename-value="<%= filename %>" data-action="print#export">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+      Export PDF
+    </button>
+  </div>
+</div>
+
+<header class="hidden print:flex items-start justify-between gap-6 border-b border-line pb-3 mb-4">
+  <div>
+    <p class="text-2xl font-extrabold leading-none">All In</p>
+    <p class="text-base font-extrabold mt-1.5"><%= title %></p>
+    <% if local_assigns[:subtitle].present? %><p class="text-xs text-mute mt-0.5"><%= subtitle %></p><% end %>
+  </div>
+  <div class="flex items-center gap-2 text-right">
+    <div>
+      <p class="text-[10px] font-bold tracking-[.15em]">ENCOUNTER CHURCH NY</p>
+      <p class="text-[9px] text-mute">encounterny.com · Generated <%= l Date.current, format: :long %></p>
+    </div>
+    <%= image_tag "ec-logo-ring.png", alt: "Encounter Church", class: "h-8 w-8" %>
+  </div>
+</header>
+
+<div class="print:hidden mt-3">
+  <h1 class="text-2xl font-extrabold"><%= title %></h1>
+  <% if local_assigns[:subtitle].present? %><p class="text-mute text-sm mt-1"><%= subtitle %></p><% end %>
+</div>

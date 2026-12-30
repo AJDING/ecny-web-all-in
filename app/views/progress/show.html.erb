@@ -1,26 +1,29 @@
-<% page_title pathway.course&.title || "My Progress" %>
+<%# One screen for every course: shows whichever steps the course has (videos / assessments / gathering). %>
+<% pw = @pathway || pathway %>
+<% page_title pw.course&.title || "My Progress" %>
 <div class="wrap">
   <p class="text-sm"><%= link_to "← Courses", courses_path, class: "btn-link" %></p>
   <p class="kicker text-center mt-4">COURSE</p>
-  <h1 class="h-page mt-1"><%= pathway.course&.title || "My Progress" %></h1>
-  <% if pathway.course&.subtitle.present? %><p class="text-center text-mute mt-2"><%= pathway.course.subtitle %></p><% end %>
-  <% if pathway.course&.image? %>
+  <h1 class="h-page mt-1"><%= pw.course&.title || "My Progress" %></h1>
+  <% if pw.course&.subtitle.present? %><p class="text-center text-mute mt-2"><%= pw.course.subtitle %></p><% end %>
+  <% if pw.course&.image? %>
     <div class="mt-6 overflow-hidden rounded-2xl border border-line aspect-[21/9]">
-      <%= image_tag pathway.course.image_path, alt: "#{settings[:church_name]} congregation in worship", class: "h-full w-full object-cover", style: "object-position: 50% 35%" %>
+      <%= image_tag pw.course.image_path, alt: "#{settings[:church_name]} congregation in worship", class: "h-full w-full object-cover", style: "object-position: 50% 35%" %>
     </div>
   <% end %>
   <div class="mx-auto mt-4 max-w-xs">
-    <div class="bar" role="progressbar" aria-valuenow="<%= pathway.percent %>" aria-valuemin="0" aria-valuemax="100"><span style="width:<%= pathway.percent %>%"></span></div>
-    <p class="text-center text-xs text-mute mt-2"><%= pathway.percent %>% of the way in</p>
+    <div class="bar" role="progressbar" aria-valuenow="<%= pw.percent %>" aria-valuemin="0" aria-valuemax="100"><span style="width:<%= pw.percent %>%"></span></div>
+    <p class="text-center text-xs text-mute mt-2"><%= pw.percent %>% of the way in</p>
   </div>
 
-  <%# ---- Step One ---- %>
+  <%# ---- Videos ---- %>
+  <% if pw.learn_step %>
   <section class="card mt-10 p-6 md:p-8">
-    <p class="kicker">STEP ONE</p>
-    <h2 class="h-step mt-1"><%= pathway.learn_step.title %></h2>
-    <p class="lead mt-2"><%= pathway.learn_step.description %></p>
+    <p class="kicker">STEP <%= pw.learn_step.ordinal_word.upcase %></p>
+    <h2 class="h-step mt-1"><%= pw.learn_step.title %></h2>
+    <p class="lead mt-2"><%= pw.learn_step.description %></p>
     <div class="rail mt-6">
-      <% pathway.lesson_items.each do |item| %>
+      <% pw.lesson_items.each do |item| %>
         <% l = item.record %>
         <div class="rail-row">
           <span class="node <%= { complete: "node-done", current: "node-go" }[item.status] %>">
@@ -42,14 +45,16 @@
       <% end %>
     </div>
   </section>
+  <% end %>
 
-  <%# ---- Step Two ---- %>
-  <section class="card mt-6 p-6 md:p-8">
-    <p class="kicker">STEP TWO</p>
-    <h2 class="h-step mt-1"><%= pathway.assess_step.title %></h2>
-    <p class="lead mt-2"><%= pathway.assess_step.description %></p>
+  <%# ---- Assessments ---- %>
+  <% if pw.assess_step %>
+  <section class="card <%= pw.learn_step ? 'mt-6' : 'mt-10' %> p-6 md:p-8">
+    <p class="kicker">STEP <%= pw.assess_step.ordinal_word.upcase %></p>
+    <h2 class="h-step mt-1"><%= pw.assess_step.title %></h2>
+    <p class="lead mt-2"><%= pw.assess_step.description %></p>
     <div class="rail mt-6">
-      <% pathway.assessment_items.each do |item| %>
+      <% pw.assessment_items.each do |item| %>
         <% a = item.record %>
         <div class="rail-row">
           <span class="node <%= { complete: "node-done", current: "node-go" }[item.status] %>">
@@ -72,7 +77,7 @@
       <% end %>
     </div>
       <%# ---- 4th row: the combined picture across all three assessments ---- %>
-      <% full = pathway.assess_complete? %>
+      <% full = pw.assess_complete? %>
       <div class="rail-row">
         <span class="node <%= full ? "node-done" : "" %>">
           <% if full %><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><% end %>
@@ -86,25 +91,37 @@
         </div>
       </div>
   </section>
+  <% end %>
 
-  <%# ---- Step Three ---- %>
+  <%# ---- Gathering RSVP ---- %>
+  <% if pw.meet_step %>
   <section class="card mt-6 p-6 md:p-8">
-    <p class="kicker">STEP THREE</p>
-    <h2 class="h-step mt-1"><%= pathway.meet_step.title %></h2>
-    <p class="lead mt-2"><%= pathway.meet_step.description %></p>
+    <p class="kicker">STEP <%= pw.meet_step.ordinal_word.upcase %></p>
+    <h2 class="h-step mt-1"><%= pw.meet_step.title %></h2>
+    <p class="lead mt-2"><%= pw.meet_step.description %></p>
     <div class="mt-6 flex items-center justify-between gap-4">
       <p class="text-sm text-mute">
-        <% if pathway.complete? %>You've RSVP'd. We'll see you at the gathering.
-        <% elsif pathway.meet_unlocked? %>Everything is unlocked. RSVP for the next Sunday gathering.
-        <% else %>You can RSVP for the gathering after you have completed all of the other steps.<% end %>
+        <% if pw.complete? %>You've RSVP'd. We'll see you at the gathering.
+        <% elsif pw.meet_unlocked? %>Everything is unlocked. RSVP for the next Sunday gathering.
+        <% else %>You can RSVP for the gathering after you've watched all of the videos.<% end %>
       </p>
-      <% if pathway.complete? %>
+      <% if pw.complete? %>
         <%= link_to "Details", appointment_path, class: "pill pill-done underline" %>
-      <% elsif pathway.meet_unlocked? %>
+      <% elsif pw.meet_unlocked? %>
         <%= link_to "RSVP", appointment_path, class: "pill pill-go" %>
       <% else %>
         <%= status_pill(:locked) %>
       <% end %>
     </div>
   </section>
+  <% end %>
+
+  <% if pw.course && pw.complete? && (nxt = Course.listed.where(status: "open").where("position > ?", pw.course.position.to_i).first) && !current_user.enrolled?(nxt) %>
+    <section class="card mt-6 p-6 text-center">
+      <p class="kicker">UP NEXT</p>
+      <h2 class="text-xl font-extrabold mt-1"><%= nxt.title %></h2>
+      <% if nxt.summary.present? %><p class="text-sm text-mute mt-1 max-w-[56ch] mx-auto"><%= nxt.summary %></p><% end %>
+      <p class="mt-4"><%= link_to "See courses", courses_path, class: "btn-go" %></p>
+    </section>
+  <% end %>
 </div>

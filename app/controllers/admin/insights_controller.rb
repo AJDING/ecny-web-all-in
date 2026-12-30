@@ -1,21 +1,14 @@
-# Aggregate view across ALL registered people. index = funnel + links; show = one assessment
+# Aggregate view across ALL registered people. index = overall metrics; show = one assessment
 # (or the combined "full design") with average score per category, the capacity pie, and the
 # people with the greatest capacity in each category. Computed in Ruby from the jsonb scores —
 # fine for thousands of people; move to SQL if it ever gets slow.
 class Admin::InsightsController < Admin::BaseController
   FULL = "full-design".freeze
 
+  # Overall: everyone, across all of All In.
   def index
-    @people_total    = User.count
-    lessons_total    = Lesson.published.count
-    @step_one_done   = lessons_total.zero? ? 0 :
-                       User.joins(:lesson_completions).group("users.id").having("COUNT(lesson_completions.id) >= ?", lessons_total).count.size
-    @assessments     = Assessment.ordered.to_a
-    results          = completed_results
-    @completed_by    = results.group_by(&:assessment_id).transform_values(&:size)
-    @all_three_done  = results.group_by(&:user_id).count { |_, rs| rs.size >= @assessments.size }
-    @rsvps           = Appointment.where(status: %w[scheduled completed]).count
-    @course_progress = Course.listed.includes(steps: [:lessons, :assessments]).map { |c| CourseProgress.new(c) }
+    @m = OverallMetrics.new
+    @interest_counts = GrowthInterest.group(:assessment_id, :category).count
   end
 
   def show

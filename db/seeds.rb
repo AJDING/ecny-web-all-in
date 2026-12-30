@@ -8,15 +8,31 @@ puts "Seeding courses…"
 intro = Course.find_or_initialize_by(slug: Course::INTRO_SLUG)
 intro.update!(position: 1, status: "open", image_path: "courses/intro.jpg",
               title: "Intro: All-In First Steps",
-              subtitle: "Five videos, three assessments, one Sunday gathering",
-              summary: "Hear our story, discover how God designed you, and take your first steps into the Encounter family.")
+              subtitle: "Five videos and one Sunday gathering",
+              summary: "Hear our story, meet our pastors and leaders, and take your first steps into the Encounter family.")
+
+soul = Course.find_or_initialize_by(slug: Course::SELF_CHECK_SLUG)
+soul.update!(position: 2, status: "open",
+             title: "Soul Check",
+             subtitle: "A 1-minute daily check-in and a 3-minute weekly reflection",
+             summary: "Simple yes-or-no questions to notice how you're doing in spirit, mind, heart, body, relationships and purpose. No scores: just encouragement, Scripture and a next step. Private to you.")
+
+second = Course.find_or_initialize_by(slug: Course::SECOND_STEPS_SLUG)
+second.update!(position: 3, status: "open",
+               title: "Your Design: Gifted to Serve",
+               subtitle: "Three assessments · unlocks after Intro and Soul Check",
+               summary: "Discover how God designed you to serve: how you connect with Him, how you're gifted, and how you're wired. Your results become your profile, with serve-team fits and areas to grow. (1 Peter 4:10)")
 
 puts "Seeding steps…"
 learn  = Step.find_or_initialize_by(course: intro, slug: "learn").tap  { |s| s.update!(position: 1, title: "Learn About Encounter",
            description: "Five short videos from our pastors and team: our story, our values, the Five C's of membership, and how to join well.") }
-assess = Step.find_or_initialize_by(course: intro, slug: "assess").tap { |s| s.update!(position: 2, title: "Discover Your Design",
-           description: "Three short assessments that show how you connect with God, how you're gifted, and how you're wired — and where you'd like to grow.") }
-meet   = Step.find_or_initialize_by(course: intro, slug: "meet").tap   { |s| s.update!(position: 3, title: "The All In Sunday Gathering",
+# The assessments moved out of Intro into their own course. Move the existing step (keeps every result).
+assess = Step.find_by(course: second, slug: "assess") || Step.find_by(course: intro, slug: "assess") || Step.new(course: second, slug: "assess")
+assess.update!(course: second, position: 1, title: "Discover Your Design",
+               description: "Three short assessments that show how you connect with God, how you're gifted, and how you're wired — and where you'd like to grow.")
+Step.find_or_initialize_by(course: soul, slug: "check").tap { |s| s.update!(position: 1, title: "Daily & Weekly Soul Check",
+           description: "A one-minute daily check-in and a three-minute weekly reflection.") }
+meet   = Step.find_or_initialize_by(course: intro, slug: "meet").tap   { |s| s.update!(position: 2, title: "The All In Sunday Gathering",
            description: "Once a month on a Sunday we move from information to relationship: meet our pastors and leaders, ask questions, receive prayer, and take your next steps into the life of Encounter.") }
 
 puts "Seeding lessons…"
@@ -136,8 +152,9 @@ lessons = [
 
       ## What happens next
 
-      - Finish Step Two: three short assessments that show how you're designed. Your results (and the areas you'd like to grow in) become your profile and come with you to the gathering.
       - RSVP for the next All In Sunday Gathering, held once a month.
+      - Start Soul Check: a one-minute daily check-in (and a short weekly reflection) to notice how you're doing with God, yourself and others.
+      - Then Your Design: Gifted to Serve: three short assessments that show how God designed you to serve. Your results (and the areas you'd like to grow in) become your profile.
 
       ## At the gathering
 
@@ -339,6 +356,21 @@ seed_assessment(
 )
 
 # ---------------------------------------------------------------------------
+puts "Enrolling people who already took assessments into Your Design…"
+# Anyone with an assessment result (taken back when the assessments were part of Intro) is registered
+# for Your Design, dated from their first result, and marked complete if they finished all three.
+second_assessments = second.steps.flat_map(&:assessments).map(&:id)
+AssessmentResult.where(assessment_id: second_assessments).group_by(&:user_id).each do |user_id, results|
+  e = Enrollment.find_or_initialize_by(user_id: user_id, course: second)
+  next unless e.new_record?
+  first_at = results.map(&:created_at).min
+  done     = results.select(&:completed_at)
+  e.registered_at = first_at
+  e.started_at    = first_at
+  e.completed_at  = done.map(&:completed_at).max if done.map(&:assessment_id).uniq.size >= second_assessments.size
+  e.save!
+end
+
 puts "Seeding admin…"
 admin_email = ENV.fetch("ADMIN_EMAIL", "admin@encounterny.com")
 admin = User.find_or_initialize_by(email: admin_email)

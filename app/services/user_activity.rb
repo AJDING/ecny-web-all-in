@@ -33,6 +33,7 @@ class UserActivity
       @user.lesson_completions.where(created_at: since..).pluck(:created_at) +
         @user.assessment_results.where(completed_at: since..).pluck(:completed_at) +
         @user.growth_interests.where(created_at: since..).pluck(:created_at) +
+        @user.self_check_entries.where(created_at: since..).pluck(:created_at) +
         Appointment.where(user: @user, status: %w[scheduled completed], updated_at: since..).pluck(:updated_at)
     end
   end
