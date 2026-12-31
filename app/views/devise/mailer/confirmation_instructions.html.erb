@@ -5,4 +5,4 @@
   <p>Welcome to All In! Confirm your email address to finish creating your account. You'll be signed in right away.</p>
 <% end %>
 <p><%= link_to "Confirm my email", confirmation_url(@resource, confirmation_token: @token) %></p>
-<p style="color:#666;font-size:12px">This link expires in <%= @resource.pending_reconfirmation? ? "10 minutes" : "3 days" %>. If you didn't create an All In account, you can ignore this email. Encounter Church · All In</p>
+<p style="color:#666;font-size:12px">For your security, this link expires in 20 minutes. If you didn't create an All In account, you can ignore this email. Encounter Church · All In</p>

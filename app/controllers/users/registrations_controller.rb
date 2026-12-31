@@ -23,7 +23,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def after_update_path_for(resource)
     if resource.pending_reconfirmation?
-      flash[:notice] = "Check #{resource.unconfirmed_email} for a confirmation link. Your email stays #{resource.email} until you click it."
+      flash[:notice] = "Check #{resource.unconfirmed_email} for a confirmation link. Your email stays #{resource.email} until you click it. Don't see it within a few minutes? Check your spam or junk folder."
     end
     edit_user_registration_path
   end

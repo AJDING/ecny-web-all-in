@@ -3,3 +3,13 @@ en:
     failure:
       unauthenticated: ""
       timeout: ""
+      unconfirmed: "Please confirm your email address first. We sent you a confirmation email. Don't see it within a few minutes? Check your spam or junk folder."
+    confirmations:
+      send_instructions: "We sent you a confirmation email. Don't see it within a few minutes? Check your spam or junk folder."
+      send_paranoid_instructions: "If your email address is in our system, we sent you a confirmation email. Don't see it within a few minutes? Check your spam or junk folder."
+    passwords:
+      send_instructions: "We sent you an email with a link to reset your password. Don't see it within a few minutes? Check your spam or junk folder."
+      send_paranoid_instructions: "If your email address is in our system, we sent you a password reset link. Don't see it within a few minutes? Check your spam or junk folder."
+    registrations:
+      signed_up_but_unconfirmed: "We sent you a confirmation email. Click the link in it to activate your account. Don't see it within a few minutes? Check your spam or junk folder."
+      update_needs_confirmation: "We sent a confirmation email to your new address. Don't see it within a few minutes? Check your spam or junk folder."

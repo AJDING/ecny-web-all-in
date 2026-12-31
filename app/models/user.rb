@@ -39,12 +39,6 @@ class User < ApplicationRecord
     send_reset_password_instructions
   end
 
-  # New-account links last 3 days; email-change links keep the short window in config/initializers/devise.rb.
-  def confirmation_period_expired?
-    window = pending_reconfirmation? ? self.class.confirm_within : NEW_ACCOUNT_CONFIRM_WITHIN
-    confirmation_sent_at.present? && Time.now.utc > confirmation_sent_at.utc + window
-  end
-  NEW_ACCOUNT_CONFIRM_WITHIN = 3.days
 
   # Devise hook. Welcome email goes out when a NEW account is confirmed (not on an email change).
   def after_confirmation
