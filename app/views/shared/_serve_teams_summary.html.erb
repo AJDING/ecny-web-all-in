@@ -1,0 +1,37 @@
+<%# Course page: where this person could serve. locals: fits (ServeTeams.fits), coverage ([done, total]) %>
+<% high = fits.select { |f| f.tier == :high }; explore = fits.select { |f| f.tier == :explore } %>
+<section class="card mt-6 p-6 md:p-8">
+  <p class="kicker">SERVE TEAMS FOR YOU</p>
+  <h2 class="h-step mt-1">Where you could serve</h2>
+  <p class="lead mt-2">Based on your answers, these Encounter serve teams fit how God designed you.</p>
+  <% if coverage[0] < coverage[1] %>
+    <p class="text-xs text-mute mt-2">From <%= coverage[0] %> of <%= coverage[1] %> assessments so far. Finish all <%= coverage[1] %> for the most accurate matches.</p>
+  <% end %>
+
+  <h3 class="text-xs font-bold tracking-[.2em] text-mute uppercase mt-6">Highly recommended</h3>
+  <div class="mt-2 grid gap-3 sm:grid-cols-3">
+    <% high.each do |f| %>
+      <div class="rounded-xl border border-royal/60 bg-royalink/20 p-4">
+        <div class="flex items-baseline justify-between gap-2"><p class="font-extrabold leading-snug"><%= f.team.name %></p><span class="text-glow font-bold tabular-nums"><%= f.score %>%</span></div>
+        <% if f.team.ages %><p class="text-[11px] text-mute"><%= f.team.ages %></p><% end %>
+        <div class="bar mt-2 !h-1.5"><span style="width:<%= f.score %>%"></span></div>
+        <p class="text-xs text-mute mt-2">Your strengths: <span class="text-ink/90"><%= f.why.map(&:first).join(", ") %></span></p>
+        <p class="text-xs text-mute mt-1">Lead: <span class="text-ink/90"><%= f.team.lead %></span></p>
+      </div>
+    <% end %>
+  </div>
+
+  <% if explore.any? %>
+    <h3 class="text-xs font-bold tracking-[.2em] text-mute uppercase mt-5">Also worth exploring</h3>
+    <div class="mt-2 flex flex-wrap gap-2">
+      <% explore.each do |f| %>
+        <span class="inline-flex items-center gap-2 rounded-lg border border-line bg-panel/60 px-3 py-1.5 text-sm"><span class="font-semibold"><%= f.team.name %></span><span class="text-mute tabular-nums"><%= f.score %>%</span></span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-xs text-mute">Fit = how strongly your results line up with what each team needs. It's a starting point for a conversation, not a rule.</p>
+    <%= link_to "See your full design", my_plan_path(anchor: "serve-teams"), class: "btn-go !py-2" %>
+  </div>
+</section>

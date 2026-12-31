@@ -1,0 +1,34 @@
+<%# Serve teams across a group. locals: sti (ServeTeamInsights), scope_label %>
+<section class="card mt-3 p-4 print:p-3 break-inside-avoid">
+  <div class="flex items-baseline justify-between gap-3">
+    <h3 class="font-extrabold">Serve team fits · <%= scope_label %></h3>
+    <span class="text-xs text-mute"><%= sti.people %> people with results</span>
+  </div>
+  <% if sti.people.zero? %>
+    <p class="text-sm text-mute mt-2">No one has completed a Your Design assessment yet.</p>
+  <% else %>
+    <p class="text-[11px] text-mute mt-0.5">Avg fit = average of everyone's fit for that team. Highly recommended = the team is in that person's top <%= ServeTeams::HIGHLY_RECOMMENDED %>.</p>
+    <table class="mt-2 w-full text-xs">
+      <thead class="text-mute text-left"><tr><th class="py-1">Team</th><th>Lead</th><th class="w-1/6"></th><th class="text-right">Avg fit</th><th class="text-right">Highly rec.</th><th class="pl-3">People highly recommended</th></tr></thead>
+      <tbody>
+        <% sti.rows.each do |r| %>
+          <tr class="border-t border-line align-top">
+            <td class="py-1.5 pr-2 font-semibold"><%= r.team.name %></td>
+            <td class="pr-2 text-mute"><%= r.team.lead %></td>
+            <td class="pr-2 pt-2.5"><div class="bar !h-1.5"><span style="width:<%= r.avg.to_i %>%"></span></div></td>
+            <td class="text-right tabular-nums text-glow"><%= num r.avg, "%" %></td>
+            <td class="text-right tabular-nums"><%= r.recommended.size %></td>
+            <td class="pl-3">
+              <div class="flex flex-wrap gap-1">
+                <% r.recommended.first(12).each do |u, fit| %>
+                  <%= link_to "#{u.full_name} #{fit}%", admin_user_path(u), class: "rounded border border-line bg-panel/60 px-1.5 py-0.5 hover:border-royal whitespace-nowrap" %>
+                <% end %>
+                <% if r.recommended.size > 12 %><span class="text-mute">+<%= r.recommended.size - 12 %> more</span><% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

@@ -90,13 +90,18 @@
         </span>
         <div class="flex-1 min-w-0">
           <h3 class="font-bold"><%= full ? link_to("Your full design", my_plan_path, class: "text-ink hover:text-glow") : "Your full design" %></h3>
-          <p class="text-sm text-mute mt-1">All three assessments combined into one picture: strengths, serve fits, and where you want to grow.</p>
+          <p class="text-sm text-mute mt-1">All three assessments combined into one picture: strengths, your recommended serve teams, and where you want to grow.</p>
         </div>
         <div class="shrink-0 pt-1">
           <% if full %><%= link_to "See full design", my_plan_path, class: "pill pill-go" %><% else %><%= status_pill(:locked) %><% end %>
         </div>
       </div>
   </section>
+  <% end %>
+
+  <%# ---- Serve teams (Your Design: Gifted to Serve) ---- %>
+  <% if pw.assess_step && pw.course&.second_steps? && (st_fits = ServeTeams.fits_for(current_user)).any? %>
+    <%= render "shared/serve_teams_summary", fits: st_fits, coverage: ServeTeams.coverage(current_user) %>
   <% end %>
 
   <%# ---- Gathering RSVP ---- %>

@@ -47,6 +47,11 @@
   <p class="text-[11px] text-mute mt-1">“Completed” = did a first daily and a first weekly check-in (Soul Check then stays ongoing).</p>
 <% end %>
 
+<% if @course.second_steps? %>
+  <h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-8 print:mt-4">Serve teams · everyone in this course</h2>
+  <%= render "admin/shared/serve_teams_table", sti: ServeTeamInsights.new(user_ids: pr.user_ids), scope_label: "this course" %>
+<% end %>
+
 <%# ---- Questionnaire results for this course ---- %>
 <% tables = pr.category_tables.select { |a, _| pr.results.any? { |r| r.assessment_id == a.id } } %>
 <% if pr.assessments.any? %>

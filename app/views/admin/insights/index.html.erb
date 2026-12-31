@@ -52,6 +52,9 @@
   <p class="text-[11px] text-mute mt-2">Averages are per registration. Avg days = registering to finishing, for people who finished. Active 30d = did something in that course in the last 30 days.</p>
 </div>
 
+<h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-8 print:mt-4">Serve teams · church-wide</h2>
+<%= render "admin/shared/serve_teams_table", sti: @serve, scope_label: "everyone" %>
+
 <h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-8 print:mt-4">Soul Check · church-wide</h2>
 <%= render "admin/shared/self_check_insights", sc: m.self_check, title: "Everyone" %>
 

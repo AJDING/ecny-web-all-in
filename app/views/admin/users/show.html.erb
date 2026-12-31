@@ -44,6 +44,10 @@
   </div>
 <% end %>
 
+<%# ---- Serve teams ---- %>
+<h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-8 print:mt-4">Where <%= @user.first_name %> could serve</h2>
+<%= render "admin/shared/serve_teams_person", user: @user, fits: @serve_fits, averages: @serve_avgs, avg_label: "Church avg" %>
+
 <%# ---- Growth ---- %>
 <% growth = @user.growth_areas %>
 <% if growth.any? %>

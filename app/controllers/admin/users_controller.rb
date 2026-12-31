@@ -48,6 +48,8 @@ class Admin::UsersController < Admin::BaseController
       last_check_in: @user.self_check_entries.maximum(:period_on)
     }
     @standing = CommunityStanding.new(@user).by_assessment
+    @serve_fits = ServeTeams.fits_for(@user)
+    @serve_avgs = ServeTeamInsights.new.averages
     @notes    = @user.admin_notes.includes(:author).recent_first
   end
 end

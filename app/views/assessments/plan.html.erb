@@ -14,6 +14,13 @@
     <%# ---- Summary strip ---- %>
     <section class="card mt-8 p-6">
       <h2 class="text-lg font-extrabold">At a glance</h2>
+      <% top_teams = ServeTeams.fits_for(current_user).select { |f| f.tier == :high } %>
+      <% if top_teams.any? %>
+        <p class="text-sm font-semibold text-mute mt-4">Recommended serve teams</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <% top_teams.each do |f| %><a href="#serve-teams" class="rounded-md bg-royal text-white px-2.5 py-1 text-sm font-semibold hover:bg-[#2f5fd0]"><%= f.team.name %> · <%= f.score %>%</a><% end %>
+        </div>
+      <% end %>
       <div class="mt-4 grid gap-6 md:grid-cols-2">
         <div>
           <p class="text-sm font-semibold text-mute">Strengths</p>
@@ -34,6 +41,10 @@
         </div>
       </div>
     </section>
+
+    <%# ---- Serve teams ---- %>
+    <% st_fits = ServeTeams.fits_for(current_user) %>
+    <% if st_fits.any? %><%= render "shared/serve_teams_full", fits: st_fits, coverage: ServeTeams.coverage(current_user) %><% end %>
 
     <%# ---- Combined: strongest categories across every assessment ---- %>
     <% combined = current_user.assessment_results.select(&:complete?).flat_map { |r| r.scores.map { |cat, sc| ["#{cat} · #{r.assessment.title}", sc] } }.sort_by { |_, v| -v } %>

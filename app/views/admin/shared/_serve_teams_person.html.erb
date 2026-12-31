@@ -1,0 +1,25 @@
+<%# One person's serve team fits vs the average. locals: user, fits, averages ({team_key => avg}), avg_label %>
+<section class="card mt-3 p-4 print:p-3 break-inside-avoid">
+  <h3 class="font-extrabold">Serve team fits</h3>
+  <% if fits.empty? %>
+    <p class="text-sm text-mute mt-2"><%= user.first_name %> hasn't completed a Your Design assessment yet.</p>
+  <% else %>
+    <table class="mt-2 w-full text-sm print:text-xs">
+      <thead class="text-mute text-left text-xs"><tr><th class="py-1">Team</th><th>Recommendation</th><th class="w-1/4">Fit vs <%= avg_label.downcase %></th><th class="text-right">Fit</th><th class="text-right"><%= avg_label %></th><th class="pl-3">Driven by</th></tr></thead>
+      <tbody>
+        <% fits.each do |f| %>
+          <% avg = averages[f.team.key] %>
+          <tr class="border-t border-line">
+            <td class="py-1.5 pr-2 font-semibold"><%= f.team.name %></td>
+            <td class="pr-2 <%= f.tier == :high ? 'text-glow font-semibold' : 'text-mute' %>"><%= { high: "Highly recommended", explore: "Worth exploring", other: "—" }[f.tier] %></td>
+            <td class="pr-4"><div class="relative h-2 rounded bg-panel"><span class="absolute inset-y-0 left-0 rounded bg-royal" style="width:<%= f.score %>%"></span><% if avg %><span class="absolute -top-1 -bottom-1 w-0.5 bg-glow" style="left:<%= avg %>%"></span><% end %></div></td>
+            <td class="text-right tabular-nums text-glow"><%= f.score %>%</td>
+            <td class="text-right tabular-nums text-mute"><%= num avg, "%" %></td>
+            <td class="pl-3 text-xs text-mute"><%= f.why.map { |c, s| "#{c} #{s}%" }.join(", ") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="text-[11px] text-mute mt-2">Blue bar = <%= user.first_name %>'s fit · light marker = <%= avg_label.downcase %></p>
+  <% end %>
+</section>

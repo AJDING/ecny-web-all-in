@@ -58,6 +58,12 @@
   </section>
 <% end %>
 
+<% if @course.second_steps? %>
+  <h2 class="text-lg font-extrabold mt-8 print:mt-4">Where <%= @user.first_name %> could serve</h2>
+  <%= render "admin/shared/serve_teams_person", user: @user, fits: ServeTeams.fits_for(@user),
+             averages: ServeTeamInsights.new(user_ids: cp.user_ids).averages, avg_label: "Course avg" %>
+<% end %>
+
 <% if @standing.any? %>
   <h2 class="text-lg font-extrabold mt-8 print:mt-4">Scores compared with everyone</h2>
   <p class="text-mute text-xs mt-1">Each score next to the average for everyone who completed that assessment. “Higher than” = the share of other people <%= @user.first_name %> outscores.</p>

@@ -8,6 +8,7 @@ class Admin::InsightsController < Admin::BaseController
   # Overall: everyone, across all of All In.
   def index
     @m = OverallMetrics.new
+    @serve = ServeTeamInsights.new
     @interest_counts = GrowthInterest.group(:assessment_id, :category).count
   end
 
