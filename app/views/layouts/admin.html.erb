@@ -21,7 +21,7 @@
         <%= link_to "Courses", courses_path, class: "btn-link" %>
         <%= link_to "FAQ", faq_path, class: "btn-link" %>
         <span class="h-5 w-px bg-line" aria-hidden="true"></span>
-        <% { "People" => admin_users_path, "Insights" => admin_insights_path,
+        <% { "People" => admin_users_path, "Insights" => admin_insights_path, "Prayer Requests" => admin_prayer_requests_path,
              "RSVPs" => admin_appointments_path, "Settings" => admin_settings_path }.each do |label, path| %>
           <%= link_to label, path, class: "btn-link #{'!text-ink' if request.path.start_with?(path)}" %>
         <% end %>

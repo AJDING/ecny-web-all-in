@@ -4,7 +4,11 @@
   <p class="text-sm"><%= link_to "← Courses", courses_path, class: "btn-link" %></p>
   <p class="kicker text-center mt-4">COURSE · ONGOING</p>
   <h1 class="h-page mt-1">Soul Check</h1>
-  <p class="lead text-center mt-3 max-w-[60ch] mx-auto">A one-minute check-in each day and a three-minute reflection each week. Simple yes-or-no questions to notice how you're doing in spirit, mind, heart, body, relationships and purpose, with no scores, just next steps.</p>
+  <p class="lead text-center mt-3 max-w-[52ch] mx-auto"><strong class="text-ink">All In for you.</strong> A quick daily and weekly check-in on how you're really doing. No scores, just next steps.</p>
+  <div class="mt-4 mx-auto max-w-[52ch] rounded-xl border border-royal/40 bg-royalink/20 px-5 py-3 text-center text-sm">
+    <p class="font-extrabold text-ink">Be completely honest. 🔒 It's private.</p>
+    <p class="text-ink/90 mt-0.5">Only you can see your answers, not even our admins. The church only sees anonymous group totals, and a prayer request only if you choose to share it.</p>
+  </div>
   <% if (sc_course = Course.self_check)&.image? %>
     <div class="mt-6 overflow-hidden rounded-2xl border border-line aspect-[21/9]">
       <%= image_tag sc_course.image_path, alt: "Worship and prayer at #{settings[:church_name]}", class: "h-full w-full object-cover", style: "object-position: 50% 30%" %>
@@ -79,7 +83,7 @@
     </section>
   <% end %>
 
-  <p class="text-xs text-mute text-center mt-6">🔒 Only you can see your answers. Church leaders only see anonymous totals.<br>Reminder emails: <strong class="text-ink"><%= User::SELF_CHECK_REMINDERS[current_user.self_check_reminders] %></strong> · <%= link_to "change", edit_user_registration_path, class: "btn-link text-xs" %></p>
+  <p class="text-xs text-mute text-center mt-6">Reminder emails: <strong class="text-ink"><%= User::SELF_CHECK_REMINDERS[current_user.self_check_reminders] %></strong> · <%= link_to "change", edit_user_registration_path, class: "btn-link text-xs" %></p>
 
   <%= render "self_checks/support" %>
 </div>

@@ -31,8 +31,35 @@
         <% end %>
       </ul>
     <% end %>
+
+    <%# ---- In your own words (optional, private) ---- %>
+    <div class="mt-6 border-t border-line pt-5">
+      <p class="kicker px-1">IN YOUR OWN WORDS · OPTIONAL</p>
+      <p class="text-xs text-mute px-1 mt-1">A sentence is plenty. Skip any you like. Private to you.</p>
+      <div class="mt-3 space-y-4">
+        <% SelfCheck.written(@kind).each do |pr| %>
+          <div class="px-1">
+            <label for="r-<%= pr.key %>" class="block text-ink/95 leading-snug"><%= pr.label %></label>
+            <% if pr.hint %><p class="text-xs text-mute mt-0.5"><%= pr.hint %></p><% end %>
+            <textarea id="r-<%= pr.key %>" name="reflections[<%= pr.key %>]" rows="2" maxlength="<%= SelfCheck::MAX_TEXT %>" placeholder="<%= pr.placeholder %>" class="field mt-1.5 !py-2"><%= entry.reflection(pr.key) %></textarea>
+          </div>
+        <% end %>
+
+        <div class="px-1 rounded-xl border border-royal/40 bg-royalink/15 p-4">
+          <label for="prayer_request" class="block text-ink/95 font-semibold">Any prayer requests <%= @kind == "weekly" ? "this week" : "today" %>?</label>
+          <textarea id="prayer_request" name="prayer_request" rows="2" maxlength="<%= SelfCheck::MAX_TEXT %>" placeholder="What can we pray with you about?" class="field mt-1.5 !py-2"><%= entry.prayer_request %></textarea>
+          <label class="mt-3 flex items-start gap-2.5 cursor-pointer">
+            <input type="hidden" name="share_prayer_request" value="0">
+            <input type="checkbox" name="share_prayer_request" value="1" <%= "checked" if entry.share_prayer_request %> class="mt-1 h-4 w-4 rounded border-line bg-panel text-royal">
+            <span class="text-sm"><span class="font-semibold">Share this prayer request with our pastors and prayer team</span>
+              <span class="block text-xs text-mute mt-0.5"><%= SelfCheck::PRAYER_HINT %></span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
     <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-line pt-5">
-      <p class="text-xs text-mute">🔒 Only you can see your answers. Church leaders only ever see anonymous totals.</p>
+      <p class="text-xs text-mute">🔒 Private to you. No one at the church can see your answers, except a prayer request you choose to share.</p>
       <%= submit_tag (entry.persisted? ? "Save changes" : "See my reflection"), class: "btn-go w-full sm:w-auto", data: { turbo_submits_with: "Saving…" } %>
     </div>
   </div>

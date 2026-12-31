@@ -68,6 +68,9 @@
   <% end %>
 <% end %>
 
+<% if @course.self_check? %>
+  <p class="card mt-6 p-4 text-sm text-mute">🔒 Soul Check is private to each person, so there's no list of people here. Only the anonymous group totals above.</p>
+<% else %>
 <% if pr.stalled.any? %>
   <section class="card mt-6 print:mt-3 p-4 print:p-3 border-royal/50 break-inside-avoid">
     <h2 class="font-extrabold">Worth a personal check-in</h2>
@@ -112,6 +115,8 @@
     <p class="text-[11px] text-mute mt-2">Course averages: progress <%= pr.average_percent %>%<%= " · videos #{num pr.avg_lessons_done}/#{pr.lessons.size}" if pr.lessons.any? %><%= " · assessments #{num pr.avg_assessments_done}/#{pr.assessments.size}" if pr.assessments.any? %> · <%= num pr.avg_days_to_complete %> days to finish</p>
   <% end %>
 </div>
+
+<% end %>
 
 <%# ---- Content editing (moved here from the old Lessons / Assessments tabs) ---- %>
 <section class="print:hidden card mt-8 p-4">

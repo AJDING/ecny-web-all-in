@@ -51,6 +51,7 @@ Rails.application.routes.draw do
     resources :courses, only: :show                  # course progress for everyone registered
     get "insights", to: "insights#index"
     get "insights/:id", to: "insights#show", as: :insight
+    get "prayer-requests", to: "prayer_requests#index", as: :prayer_requests   # only requests people chose to share
     resource :settings, only: [:show, :update]   # site font and other admin-chosen options
     resources :lessons, only: [:index, :edit, :update], path: "videos"
     resources :assessments, only: [:index, :show]

@@ -21,24 +21,6 @@
   <% end %>
 </div>
 
-<% if @course.self_check? %>
-  <% sc_mine = @user.self_check_entries %>
-  <section class="card mt-6 print:mt-3 p-4 print:p-3 break-inside-avoid">
-    <h2 class="font-extrabold">Check-ins</h2>
-    <p class="text-xs text-mute mt-0.5">🔒 <%= @user.first_name %>'s answers are private and never shown to admins. Only participation is listed.</p>
-    <% course_sc = SelfCheckInsights.new(user_ids: cp.user_ids) %>
-    <table class="mt-2 w-full text-sm print:text-xs">
-      <thead class="text-mute text-left text-xs"><tr><th class="py-1"></th><th class="text-right"><%= @user.first_name %></th><th class="text-right">Course avg (per person checking in)</th></tr></thead>
-      <tbody>
-        <tr class="border-t border-line"><td class="py-1.5">Daily check-ins, last 30 days</td><td class="text-right tabular-nums"><%= sc_mine.daily.where("period_on >= ?", 30.days.ago.to_date).count %></td><td class="text-right tabular-nums text-mute"><%= num course_sc.avg_daily_per_participant %></td></tr>
-        <tr class="border-t border-line"><td class="py-1.5">Weekly reflections, last 30 days</td><td class="text-right tabular-nums"><%= sc_mine.weekly.where("period_on >= ?", 30.days.ago.to_date).count %></td><td class="text-right tabular-nums text-mute"><%= num course_sc.avg_weekly_per_participant %></td></tr>
-        <tr class="border-t border-line"><td class="py-1.5">All-time check-ins</td><td class="text-right tabular-nums"><%= sc_mine.count %></td><td class="text-right text-mute">—</td></tr>
-        <tr class="border-t border-line"><td class="py-1.5">Last check-in</td><td class="text-right"><%= (d = sc_mine.maximum(:period_on)) ? l(d, format: :short) : "—" %></td><td class="text-right text-mute">—</td></tr>
-      </tbody>
-    </table>
-  </section>
-<% end %>
-
 <% if cp.lessons.any? || cp.assessments.any? %>
   <section class="card mt-6 print:mt-3 p-4 print:p-3 break-inside-avoid">
     <h2 class="font-extrabold">Step by step</h2>

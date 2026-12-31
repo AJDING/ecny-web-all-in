@@ -8,6 +8,13 @@ class SelfCheckEntry < ApplicationRecord
   scope :daily,  -> { where(kind: "daily") }
   scope :weekly, -> { where(kind: "weekly") }
   scope :recent_first, -> { order(period_on: :desc, created_at: :desc) }
+  scope :shared_prayers, -> { where(share_prayer_request: true).where.not(prayer_request: [nil, ""]) }
+
+  before_validation { self.share_prayer_request = false if prayer_request.blank? }
+  validates :prayer_request, length: { maximum: SelfCheck::MAX_TEXT }
+
+  def reflection(key) = reflections.to_h[key].to_s
+  def prayer_shared?  = share_prayer_request && prayer_request.present?
 
   def questions = SelfCheck.questions(kind)
   def yes?(key) = answers[key] == true

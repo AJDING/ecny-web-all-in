@@ -139,6 +139,35 @@ module SelfCheck
     ["I am God's handiwork, made on purpose for a purpose.", "Ephesians 2:10"]
   ].freeze
 
+  # Written reflections: short, optional, private to the person (no one at the church sees them).
+  Prompt = Struct.new(:key, :label, :hint, :placeholder, keyword_init: true)
+  WRITTEN = {
+    "daily" => [
+      Prompt.new(key: "r_thankful", label: "What are you most thankful to God for today?",
+                 hint: "The good moments, big or small.", placeholder: "A conversation, an answered prayer, a quiet moment…"),
+      Prompt.new(key: "r_trusting", label: "Where would you like to grow, or what are you still trusting God for?",
+                 hint: "Be honest. This is between you and God, and He hears every prayer (1 John 5:14).", placeholder: "Something I'd like to change, or something I'm waiting on God for…"),
+      Prompt.new(key: "r_looking", label: "What are you looking forward to seeing God do?",
+                 hint: nil, placeholder: "Tomorrow, this week, in my family…")
+    ],
+    "weekly" => [
+      Prompt.new(key: "r_thankful", label: "What were the highlights of your week that you're most thankful to God for?",
+                 hint: "Look back and name the good.", placeholder: "Moments, people, answered prayers…"),
+      Prompt.new(key: "r_trusting", label: "Where would you like to grow, or what are you still trusting God for?",
+                 hint: "Be honest. This is between you and God, and He hears every prayer (1 John 5:14).", placeholder: "Something I'd like to change, or something I'm waiting on God for…"),
+      Prompt.new(key: "r_looking", label: "What are you looking forward to seeing God do this coming week?",
+                 hint: nil, placeholder: "At home, at work, in my heart…"),
+      Prompt.new(key: "r_truth", label: "Is there a discouraging thought you'd like to trade for God's truth? What's the truth?",
+                 hint: "Renewing your mind is replacing a lie with the truth (Romans 12:2).", placeholder: "Thought: ___. Truth: ___."),
+      Prompt.new(key: "r_bless", label: "Who would you like to encourage or bless this week?",
+                 hint: nil, placeholder: "A name, and maybe one way to bless them…")
+    ]
+  }.freeze
+  PRAYER_HINT = "Only if you check the box below will our pastors and prayer team see this request (with your name) so they can pray for you. Otherwise it stays private, just between you and God.".freeze
+  MAX_TEXT = 2000
+
+  def self.written(kind) = WRITTEN.fetch(kind.to_s, WRITTEN["daily"])
+
   KINDS = %w[daily weekly].freeze
 
   def self.questions(kind) = kind.to_s == "weekly" ? WEEKLY : DAILY

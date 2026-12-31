@@ -1,0 +1,21 @@
+<% page_title "Prayer Requests" %>
+<%= render "admin/shared/report_header", title: "Prayer requests", subtitle: "Shared on purpose from Soul Check · last #{@since} days",
+           filename: "All In - Prayer requests - #{Date.current}" %>
+<p class="text-xs text-mute mt-2 print:hidden">Only requests people chose to share (they ticked “Share with our pastors and prayer team”). Everything else in Soul Check stays private to them.
+  Show: <% [7, 30, 90].each do |d| %><%= link_to "#{d} days", admin_prayer_requests_path(days: d), class: "btn-link text-xs #{'!text-ink' if @since == d}" %> <% end %></p>
+
+<% if @requests.empty? %>
+  <div class="card mt-6 p-8 text-center text-mute text-sm">No shared prayer requests in the last <%= @since %> days.</div>
+<% else %>
+  <ul class="mt-6 space-y-3">
+    <% @requests.each do |r| %>
+      <li class="card p-4 print:p-3 break-inside-avoid">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <%= link_to r.user.full_name, admin_user_path(r.user), class: "font-extrabold text-ink hover:text-glow" %>
+          <span class="text-xs text-mute"><%= r.kind == "weekly" ? "Weekly" : "Daily" %> · <%= r.label %> · <%= mail_to r.user.email, r.user.email, class: "btn-link text-xs" %></span>
+        </div>
+        <p class="mt-1.5 text-ink/95 whitespace-pre-line"><%= r.prayer_request %></p>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -26,6 +26,7 @@ class SelfChecksController < ApplicationController
     period = SelfCheck.period_for(@kind)
     @entry = entry_for(@kind, Date.current) || current_user.self_check_entries.new(kind: @kind, period_on: period)
     @entry.answers = answers_from_params
+    assign_written
     if @entry.save
       pathway = enrollment_course.pathway_for(current_user)
       current_user.enrollment_for(enrollment_course)&.mark_completed! if pathway.complete?
@@ -46,6 +47,7 @@ class SelfChecksController < ApplicationController
     @entry = current_user.self_check_entries.find(params[:id])
     @kind  = @entry.kind
     @entry.answers = answers_from_params
+    assign_written
     if @entry.save
       redirect_to self_check_result_path(@entry), notice: "Your answers were updated."
     else
@@ -62,6 +64,17 @@ class SelfChecksController < ApplicationController
   private
 
   def enrollment_course = Course.self_check || Course.intro
+
+  # Optional written reflections (private) + prayer request (shared only if they tick the box).
+  def assign_written
+    raw = params.fetch(:reflections, {}).permit!.to_h
+    @entry.reflections = SelfCheck.written(@kind).each_with_object({}) do |p, h|
+      text = raw[p.key].to_s.strip.first(SelfCheck::MAX_TEXT)
+      h[p.key] = text if text.present?
+    end
+    @entry.prayer_request = params[:prayer_request].to_s.strip.first(SelfCheck::MAX_TEXT).presence
+    @entry.share_prayer_request = params[:share_prayer_request] == "1"
+  end
 
   def answers_from_params
     raw = params.fetch(:answers, {}).permit!.to_h

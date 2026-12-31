@@ -56,6 +56,25 @@
     </section>
   <% end %>
 
+  <%# ---- In your own words ---- %>
+  <% written = SelfCheck.written(e.kind).select { |pr| e.reflection(pr.key).present? } %>
+  <% if written.any? || e.prayer_request.present? %>
+    <section class="card mt-6 p-5 md:p-6">
+      <h2 class="font-extrabold">In your own words</h2>
+      <p class="text-xs text-mute mt-0.5">🔒 Private to you. God hears every prayer.</p>
+      <dl class="mt-3 space-y-3 text-sm">
+        <% written.each do |pr| %><div><dt class="text-mute"><%= pr.label %></dt><dd class="text-ink/95 mt-0.5 whitespace-pre-line"><%= e.reflection(pr.key) %></dd></div><% end %>
+        <% if e.prayer_request.present? %>
+          <div class="rounded-lg border border-royal/40 bg-royalink/15 p-3">
+            <dt class="text-mute">Prayer request</dt>
+            <dd class="text-ink/95 mt-0.5 whitespace-pre-line"><%= e.prayer_request %></dd>
+            <dd class="text-xs mt-2 <%= e.prayer_shared? ? 'text-glow' : 'text-mute' %>"><%= e.prayer_shared? ? "🙏 Shared with our pastors and prayer team. They'll be praying with you." : "Kept private, between you and God. Change answers to share it with our prayer team." %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+  <% end %>
+
   <%# ---- Every question and your answer ---- %>
   <details class="card mt-6 p-5 md:p-6 group">
     <summary class="cursor-pointer list-none flex items-center justify-between gap-3">

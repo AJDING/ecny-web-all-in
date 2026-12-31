@@ -13,7 +13,6 @@
   <%= render "admin/shared/stat", label: "Videos watched", value: @mine[:videos], note: versus(@mine[:videos], o.avg_videos) %>
   <%= render "admin/shared/stat", label: "Assessments completed", value: @mine[:assessments], note: versus(@mine[:assessments], o.avg_assessments) %>
   <%= render "admin/shared/stat", label: "Visit days (30 days)", value: @mine[:visit_days], note: versus(@mine[:visit_days], o.avg_visit_days) %>
-  <%= render "admin/shared/stat", label: "Soul Check check-ins (30 days)", value: @mine[:check_ins], note: "#{versus(@mine[:check_ins], o.avg_check_ins)}#{" · last #{l @mine[:last_check_in], format: :short}" if @mine[:last_check_in]} · answers stay private" %>
   <%= render "admin/shared/stat", label: "Gathering RSVP", value: (@user.appointment&.scheduled? ? @user.appointment.status.humanize : "Not yet"), note: "#{o.rsvps} people have RSVP'd" %>
 </div>
 
@@ -42,6 +41,19 @@
     </table>
     <p class="text-[11px] text-mute mt-2 print:hidden">Open a course for this person's step-by-step detail and scores.</p>
   </div>
+<% end %>
+
+<p class="text-[11px] text-mute mt-2">🔒 Soul Check is private to each person and never appears here; it only shows up as anonymous group totals on Insights.</p>
+
+<%# ---- Prayer requests they chose to share ---- %>
+<% if @prayers.any? %>
+  <section class="card mt-6 print:mt-3 p-4 print:p-3 break-inside-avoid">
+    <h2 class="font-extrabold">Prayer requests <%= @user.first_name %> shared</h2>
+    <p class="text-[11px] text-mute">Shared on purpose from Soul Check so the pastoral team can pray. Nothing else from Soul Check is visible.</p>
+    <ul class="mt-2 divide-y divide-line text-sm">
+      <% @prayers.each do |pr| %><li class="py-2"><p class="text-xs text-mute"><%= pr.label %></p><p class="mt-0.5 whitespace-pre-line"><%= pr.prayer_request %></p></li><% end %>
+    </ul>
+  </section>
 <% end %>
 
 <%# ---- Serve teams ---- %>
