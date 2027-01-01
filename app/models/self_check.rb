@@ -39,12 +39,14 @@ module SelfCheck
                    church_idea: "Make next steps to serve clear and simple, and offer stewardship or budgeting help." }
   }.freeze
 
-  SPIRITUAL_FATHER_INFO = "In Scripture, a spiritual father is a mature believer who loves you like family: " \
+  SPIRITUAL_FATHER_INFO = "This isn't your biological dad. It's someone else in your life who can be a father figure to you in the faith. " \
+    "In Scripture, a spiritual father is a mature believer who loves you like family: " \
     "he prays for you, models following Jesus, and speaks into your life with encouragement and loving correction, " \
     "the way Paul was a father to Timothy and the Corinthians (1 Corinthians 4:14–16; 1 Thessalonians 2:11–12; 2 Timothy 1:2). " \
     "It's a relationship, not a title, and it always points you to God, our true Father.".freeze
 
-  SPIRITUAL_MOTHER_INFO = "In Scripture, a spiritual mother is a mature believer who nurtures you like family: " \
+  SPIRITUAL_MOTHER_INFO = "This isn't your biological mom. It's someone else in your life who can be a mother figure to you in the faith. " \
+    "In Scripture, a spiritual mother is a mature believer who nurtures you like family: " \
     "she prays for you, encourages you, and shows you how to walk with Jesus through everyday life " \
     "(Titus 2:3–5). Paul even honored one as \"a mother to me\" (Romans 16:13). " \
     "It's a relationship, not a title, and it always points you to God.".freeze

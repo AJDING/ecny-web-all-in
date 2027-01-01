@@ -182,11 +182,18 @@ puts "Seeding assessments…"
 def seed_assessment(step:, slug:, position:, title:, description:, intro:, categories:, questions:, top_n: 3)
   a = Assessment.find_or_initialize_by(slug: slug)
   a.update!(step: step, position: position, title: title, description: description, intro: intro, categories: categories, top_n: top_n)
+  # Questions are matched by their TEXT (not position), so removing or reordering a question never
+  # moves people's saved answers onto a different question. Positions are parked (negative) first
+  # so renumbering can't collide with the unique (assessment, position) index.
+  a.questions.update_all("position = -position")
+  existing = a.questions.reload.to_a
+  kept = []
   questions.each_with_index do |(category, text), i|
-    q = a.questions.find_or_initialize_by(position: i + 1)
-    q.update!(category: category, text: text)
+    q = existing.find { |x| x.text == text && !kept.include?(x) } || a.questions.new
+    q.update!(position: i + 1, category: category, text: text)
+    kept << q
   end
-  a.questions.where("position > ?", questions.size).destroy_all
+  a.questions.where.not(id: kept.map(&:id)).destroy_all
   a
 end
 
@@ -238,7 +245,7 @@ seed_assessment(
   ]
 )
 
-# ---- 2. Spiritual Gifts (48) ---------------------------------------------
+# ---- 2. Spiritual Gifts (53) ---------------------------------------------
 seed_assessment(
   step: assess, slug: "spiritual-gifts", position: 2,
   title: "Spiritual Gifts",
@@ -272,7 +279,6 @@ seed_assessment(
     ["Apostleship", "I'm drawn to places and people the church hasn't reached yet."],
     ["Apostleship", "I'd rather pioneer than maintain."],
     ["Discernment", "I can usually tell when something is off before anyone says so."],
-    ["Discernment", "I sense whether a teaching or idea is truly from God."],
     ["Discernment", "People ask me for my read on situations."],
     ["Evangelism", "I look for openings to talk about Jesus with people who don't know Him."],
     ["Evangelism", "Sharing my faith feels natural, not forced."],
@@ -356,6 +362,19 @@ seed_assessment(
 )
 
 # ---------------------------------------------------------------------------
+puts "Re-scoring saved results against the current questions…"
+# If a question was removed, drop its answer and recompute that person's category scores
+# (same formula as AssessmentResult.build_from). Results with nothing removed are left untouched.
+AssessmentResult.includes(assessment: :questions).find_each do |r|
+  qs = r.assessment.questions.index_by { |q| q.id.to_s }
+  answers = r.answers.slice(*qs.keys)
+  next if answers.size == r.answers.size
+  per_cat = qs.values.group_by(&:category).transform_values(&:size)
+  totals  = Hash.new(0)
+  answers.each { |qid, v| totals[qs[qid].category] += v.to_i }
+  r.update_columns(answers: answers, scores: totals.to_h { |cat, t| [cat, ((t.to_f / (per_cat[cat] * 5)) * 100).round] })
+end
+
 puts "Enrolling people who already took assessments into Your Design…"
 # Anyone with an assessment result (taken back when the assessments were part of Intro) is registered
 # for Your Design, dated from their first result, and marked complete if they finished all three.
