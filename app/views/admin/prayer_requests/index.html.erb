@@ -1,9 +1,25 @@
 <% page_title "Prayer Requests" %>
-<%= render "admin/shared/report_header", title: "Prayer requests", subtitle: "Shared on purpose from Soul Check · last #{@since} days",
+<%= render "admin/shared/report_header", title: "Prayer & connection requests", subtitle: "Shared on purpose from Soul Check · last #{@since} days",
            filename: "All In - Prayer requests - #{Date.current}" %>
 <p class="text-xs text-mute mt-2 print:hidden">Only requests people chose to share (they ticked “Share with our pastors and prayer team”). Everything else in Soul Check stays private to them.
   Show: <% [7, 30, 90].each do |d| %><%= link_to "#{d} days", admin_prayer_requests_path(days: d), class: "btn-link text-xs #{'!text-ink' if @since == d}" %> <% end %></p>
 
+<h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-6">Asked for help connecting (<%= @connects.size %>)</h2>
+<p class="text-[11px] text-mute">They ticked “Have someone from our team reach out to help me connect”. Only what they're open to is shown.</p>
+<% if @connects.empty? %>
+  <div class="card mt-2 p-5 text-center text-mute text-sm">No connection requests in the last <%= @since %> days.</div>
+<% else %>
+  <ul class="mt-2 space-y-2">
+    <% @connects.each do |r| %>
+      <li class="card p-3 flex flex-wrap items-baseline justify-between gap-2 break-inside-avoid">
+        <span><%= link_to r.user.full_name, admin_user_path(r.user), class: "font-extrabold text-ink hover:text-glow" %> <span class="text-sm text-ink/90">is open to <strong><%= r.open_to.map(&:topic).to_sentence %></strong></span></span>
+        <span class="text-xs text-mute"><%= r.label %> · <%= mail_to r.user.email, r.user.email, class: "btn-link text-xs" %></span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<h2 class="text-sm font-bold tracking-[.15em] text-mute uppercase mt-8">Prayer requests (<%= @requests.size %>)</h2>
 <% if @requests.empty? %>
   <div class="card mt-6 p-8 text-center text-mute text-sm">No shared prayer requests in the last <%= @since %> days.</div>
 <% else %>

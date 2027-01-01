@@ -18,7 +18,7 @@
 
   <%# ---- Today / this week ---- %>
   <div class="mt-8 grid gap-4 sm:grid-cols-2">
-    <% [["daily", "Daily check-in", @daily_today, "10 questions · 1 minute", "today"], ["weekly", "Weekly reflection", @weekly_now, "16 questions · 3 minutes", "this week"]].each do |kind, title, entry, meta, period| %>
+    <% [["daily", "Daily check-in", @daily_today, "#{SelfCheck::DAILY.size} questions · #{SelfCheck.minutes('daily')} minutes", "today"], ["weekly", "Weekly reflection", @weekly_now, "#{SelfCheck::WEEKLY.size} questions · #{SelfCheck.minutes('weekly')} minutes", "this week"]].each do |kind, title, entry, meta, period| %>
       <section class="card p-5 flex flex-col">
         <p class="kicker"><%= kind.upcase %></p>
         <h2 class="text-xl font-extrabold mt-1"><%= title %></h2>

@@ -64,7 +64,7 @@
 
   <div class="flex items-center justify-between gap-3 mt-auto">
     <span class="text-xs text-mute">
-      <% if course.self_check? %>Daily: 10 questions · Weekly: 16 questions
+      <% if course.self_check? %>Daily: <%= SelfCheck::DAILY.size %> questions · Weekly: <%= SelfCheck::WEEKLY.size %> questions
       <% elsif course.steps.any? %><%= [("#{course.lesson_count} videos" if course.lesson_count.positive?), ("#{course.assessment_count} assessments" if course.assessment_count.positive?), (course.gathering? ? "gathering RSVP" : nil)].compact.join(" · ") %><% end %>
     </span>
     <% if locked %>

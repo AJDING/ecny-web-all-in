@@ -1,4 +1,4 @@
-# Soul Check: a one-minute daily check-in and a three-minute weekly reflection (yes/no).
+# Soul Check: a two-minute daily check-in and a short weekly reflection (yes/no + optional written).
 # Answers are private: only the person ever sees them. No scores; each "No" gets a gentle next step.
 class SelfChecksController < ApplicationController
   include RequiresIntroEnrollment
@@ -74,12 +74,15 @@ class SelfChecksController < ApplicationController
     end
     @entry.prayer_request = params[:prayer_request].to_s.strip.first(SelfCheck::MAX_TEXT).presence
     @entry.share_prayer_request = params[:share_prayer_request] == "1"
+    @entry.connect_request = params[:connect_request] == "1"
   end
 
   def answers_from_params
     raw = params.fetch(:answers, {}).permit!.to_h
     SelfCheck.questions(@kind).each_with_object({}) do |q, h|
       h[q.key] = raw[q.key] == "yes" if %w[yes no].include?(raw[q.key])
+      f = q.follow_up
+      h[f.key] = raw[f.key] == "yes" if f && h[q.key] == false && %w[yes no].include?(raw[f.key])
     end
   end
 

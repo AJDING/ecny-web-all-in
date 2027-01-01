@@ -14,7 +14,7 @@ intro.update!(position: 1, status: "open", image_path: "courses/intro.jpg",
 soul = Course.find_or_initialize_by(slug: Course::SELF_CHECK_SLUG)
 soul.update!(position: 2, status: "open", image_path: "courses/soul-check.jpg",   # Facebook photo, Dec 2026 prayer night
              title: "Soul Check",
-             subtitle: "A 1-minute daily check-in and a 3-minute weekly reflection",
+             subtitle: "A 2-minute daily check-in and a short weekly reflection",
              summary: "Simple yes-or-no questions to notice how you're doing in spirit, mind, heart, body, relationships and purpose. No scores: just encouragement, Scripture and a next step. Private to you.")
 
 second = Course.find_or_initialize_by(slug: Course::SECOND_STEPS_SLUG)
@@ -31,7 +31,7 @@ assess = Step.find_by(course: second, slug: "assess") || Step.find_by(course: in
 assess.update!(course: second, position: 1, title: "Discover Your Design",
                description: "Three short assessments that show how you connect with God, how you're gifted, and how you're wired — and where you'd like to grow.")
 Step.find_or_initialize_by(course: soul, slug: "check").tap { |s| s.update!(position: 1, title: "Daily & Weekly Soul Check",
-           description: "A one-minute daily check-in and a three-minute weekly reflection.") }
+           description: "A two-minute daily check-in and a short weekly reflection.") }
 meet   = Step.find_or_initialize_by(course: intro, slug: "meet").tap   { |s| s.update!(position: 2, title: "The All In Sunday Gathering",
            description: "Once a month on a Sunday we move from information to relationship: meet our pastors and leaders, ask questions, receive prayer, and take your next steps into the life of Encounter.") }
 
@@ -153,7 +153,7 @@ lessons = [
       ## What happens next
 
       - RSVP for the next All In Sunday Gathering, held once a month.
-      - Start Soul Check: a one-minute daily check-in (and a short weekly reflection) to notice how you're doing with God, yourself and others.
+      - Start Soul Check: a two-minute daily check-in (and a short weekly reflection) to notice how you're doing with God, yourself and others.
       - Then Your Design: Gifted to Serve: three short assessments that show how God designed you to serve. Your results (and the areas you'd like to grow in) become your profile.
 
       ## At the gathering

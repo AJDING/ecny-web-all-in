@@ -6,7 +6,7 @@ class SelfCheckMailer < ApplicationMailer
     @cta_url = app_url("/soul-check/#{kind}")
     @settings_url = app_url("/account/settings")
     @unsubscribe_url = app_url("/email/unsubscribe?token=#{user.unsubscribe_token}&kind=soul_check")
-    subject = kind == "weekly" ? "Your weekly Soul Check (3 minutes)" : "Today's Soul Check (1 minute)"
+    subject = kind == "weekly" ? "Your weekly Soul Check (#{SelfCheck.minutes('weekly')} minutes)" : "Today's Soul Check (#{SelfCheck.minutes('daily')} minutes)"
     mail to: user.email, subject: subject
   end
 end

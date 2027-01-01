@@ -10,7 +10,13 @@
 # rest; Bryan Johnson's "basics first"), Tony Robbins' gratitude priming, Landmark's "honor your
 # word", and church spiritual-health checks (Sabbath, community, mentoring, serving, generosity).
 module SelfCheck
-  Question = Struct.new(:key, :area, :text, :nudge, :verse, :info, keyword_init: true)
+  # weight: 3 = a core support question (having and reaching for help, community, spiritual parents).
+  #   These lead the person's feedback and count more in the anonymous group totals.
+  # follow_up: a gentle question shown only when the answer is "No" (optional to answer).
+  Question = Struct.new(:key, :area, :text, :nudge, :verse, :info, :weight, :follow_up, keyword_init: true) do
+    def core? = weight.to_i >= 3
+  end
+  FollowUp = Struct.new(:key, :text, :hint, :topic, keyword_init: true)
 
   AREAS = {
     "spirit"  => { label: "Spirit",        blurb: "Your connection with God",
@@ -33,10 +39,15 @@ module SelfCheck
                    church_idea: "Make next steps to serve clear and simple, and offer stewardship or budgeting help." }
   }.freeze
 
-  SPIRITUAL_FATHER_INFO = "In Scripture, a spiritual father or mother is a mature believer who loves you like family: " \
-    "they pray for you, model following Jesus, and speak into your life with encouragement and loving correction, " \
+  SPIRITUAL_FATHER_INFO = "In Scripture, a spiritual father is a mature believer who loves you like family: " \
+    "he prays for you, models following Jesus, and speaks into your life with encouragement and loving correction, " \
     "the way Paul was a father to Timothy and the Corinthians (1 Corinthians 4:14–16; 1 Thessalonians 2:11–12; 2 Timothy 1:2). " \
     "It's a relationship, not a title, and it always points you to God, our true Father.".freeze
+
+  SPIRITUAL_MOTHER_INFO = "In Scripture, a spiritual mother is a mature believer who nurtures you like family: " \
+    "she prays for you, encourages you, and shows you how to walk with Jesus through everyday life " \
+    "(Titus 2:3–5). Paul even honored one as \"a mother to me\" (Romans 16:13). " \
+    "It's a relationship, not a title, and it always points you to God.".freeze
 
   MENTOR_INFO = "A spiritual mentor is a believer a few steps ahead of you who meets with you, prays for you and helps you grow, " \
     "like Paul with Timothy (2 Timothy 2:2). It can be a small-group leader, a pastor, or a mature friend.".freeze
@@ -66,6 +77,14 @@ module SelfCheck
     Question.new(key: "d_connect", area: "people", text: "Did you have a real conversation with someone today?",
                  nudge: "Send one message to someone you care about, or call a friend tomorrow. We're made for connection.",
                  verse: "Two are better than one… if either of them falls down, one can help the other up. — Ecclesiastes 4:9–10"),
+    Question.new(key: "d_helper", area: "people", weight: 3, info: MENTOR_INFO,
+                 text: "Is there someone you can go to for help (a mentor, coach or friend) who loves you and is ready to sow into you when you need it?",
+                 nudge: "Ask God to show you one person who could be that for you, and take a first small step toward them. Our pastors would love to help you find a mentor.",
+                 verse: "Plans fail for lack of counsel, but with many advisers they succeed. — Proverbs 15:22"),
+    Question.new(key: "d_willing", area: "people", weight: 3,
+                 text: "Are you willing to reach out to a mentor, coach or someone who loves you when you need help?",
+                 nudge: "Asking for help is strength, not weakness. Next time something feels heavy, try sending one honest text: \"Could we talk this week?\"",
+                 verse: "Carry each other's burdens, and in this way you will fulfill the law of Christ. — Galatians 6:2"),
     Question.new(key: "d_kind", area: "purpose", text: "Did you do something kind or helpful for someone today?",
                  nudge: "Tomorrow, look for one small way to bless someone: a word of encouragement, a hand, a prayer. Sowing into others brings life back to us too.",
                  verse: "Whoever refreshes others will be refreshed. — Proverbs 11:25"),
@@ -102,12 +121,21 @@ module SelfCheck
     Question.new(key: "w_care", area: "body", text: "Are you caring for your body this week: sleep, movement, and nourishing food?",
                  nudge: "Pick just one: a steady bedtime, a daily walk, or one more vegetable a day. The basics do the heavy lifting.",
                  verse: "I pray that you may enjoy good health, even as your soul is getting along well. — 3 John 1:2"),
-    Question.new(key: "w_mentor", area: "people", text: "Do you have a spiritual mentor who is actively sowing into your life?", info: MENTOR_INFO,
-                 nudge: "Ask God to highlight someone a few steps ahead of you, then invite them for coffee. Our pastors would love to help you connect.",
-                 verse: "As iron sharpens iron, so one person sharpens another. — Proverbs 27:17"),
-    Question.new(key: "w_father", area: "people", text: "Do you have a spiritual father or mother in your life?", info: SPIRITUAL_FATHER_INFO,
-                 nudge: "Spiritual fathers and mothers are a gift God brings over time. Stay planted in a church family, serve alongside mature believers, and ask God to connect you.",
+    Question.new(key: "w_community", area: "people", weight: 3,
+                 text: "Are you surrounded by a community of friends or family who love you and are ready to sow into you?",
+                 follow_up: FollowUp.new(key: "f_community", topic: "community", text: "Would you like to find a community to do life with, like a small group?", hint: "No pressure. It just helps us know."),
+                 nudge: "Community usually starts small: one group, one table, one conversation. Try an Encounter Group or stay for coffee after service this Sunday.",
+                 verse: "God sets the lonely in families. — Psalm 68:6"),
+    Question.new(key: "w_father", area: "people", weight: 3, info: SPIRITUAL_FATHER_INFO,
+                 text: "Do you have a spiritual father in your life?",
+                 follow_up: FollowUp.new(key: "f_father", topic: "spiritual father", text: "If the right person came along, would you be open to having a spiritual father?", hint: "Totally your call, now or later."),
+                 nudge: "Spiritual fathers are a gift God brings over time. Stay planted, serve alongside mature believers, and ask God to connect you.",
                  verse: "You do not have many fathers, for in Christ Jesus I became your father through the gospel. — 1 Corinthians 4:15"),
+    Question.new(key: "w_mother", area: "people", weight: 3, info: SPIRITUAL_MOTHER_INFO,
+                 text: "Do you have a spiritual mother in your life?",
+                 follow_up: FollowUp.new(key: "f_mother", topic: "spiritual mother", text: "If the right person came along, would you be open to having a spiritual mother?", hint: "Totally your call, now or later."),
+                 nudge: "Spiritual mothers are a gift God brings over time. Stay planted, serve alongside mature believers, and ask God to connect you.",
+                 verse: "Greet Rufus… and his mother, who has been a mother to me, too. — Romans 16:13"),
     Question.new(key: "w_family", area: "people", text: "Did you spend quality time with family or friends this week?",
                  nudge: "Schedule one unhurried meal or call this week with someone you love.",
                  verse: "They broke bread in their homes and ate together with glad and sincere hearts. — Acts 2:46"),
@@ -173,7 +201,9 @@ module SelfCheck
   def self.questions(kind) = kind.to_s == "weekly" ? WEEKLY : DAILY
   def self.question(key)   = (DAILY + WEEKLY).find { |q| q.key == key }
   def self.truth_for(date) = TRUTHS[date.yday % TRUTHS.size]
-  def self.minutes(kind)   = kind.to_s == "weekly" ? 3 : 1
+  def self.minutes(kind)   = kind.to_s == "weekly" ? 4 : 2
+  def self.follow_ups(kind) = questions(kind).filter_map(&:follow_up)
+  def self.follow_up(key)   = (DAILY + WEEKLY).filter_map(&:follow_up).find { |f| f.key == key }
 
   # Weekly check-ins belong to the week starting Monday.
   def self.period_for(kind, date = Date.current) = kind.to_s == "weekly" ? date.beginning_of_week(:monday) : date

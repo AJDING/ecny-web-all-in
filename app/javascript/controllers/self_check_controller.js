@@ -2,11 +2,29 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["area", "steps"]
+  static targets = ["area", "steps", "connect"]
 
   connect() { this.update() }
 
+  // Show each follow-up only when its question is answered "No"; offer the connect box when any follow-up is "Yes".
+  toggleFollowUps() {
+    this.element.querySelectorAll("[data-follow-up-for]").forEach(box => {
+      const no = this.element.querySelector(`input[data-question="${box.dataset.followUpFor}"][value="no"]`)
+      const show = !!(no && no.checked)
+      box.classList.toggle("hidden", !show)
+      box.classList.toggle("flex", show)
+      if (!show) box.querySelectorAll("input").forEach(i => { i.checked = false })
+    })
+    if (this.hasConnectTarget) {
+      const open = this.element.querySelector('input[data-follow-up][value="yes"]:checked')
+      this.connectTarget.classList.toggle("hidden", !open)
+      this.connectTarget.classList.toggle("flex", !!open)
+      if (!open) this.connectTarget.querySelector('input[type=checkbox]').checked = false
+    }
+  }
+
   update() {
+    this.toggleFollowUps()
     let nos = 0, answered = 0, total = 0
     this.areaTargets.forEach(li => {
       const area = li.dataset.area

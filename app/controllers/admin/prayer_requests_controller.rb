@@ -6,5 +6,7 @@ class Admin::PrayerRequestsController < Admin::BaseController
     @since = days.positive? ? days.clamp(7, 365) : 30
     @requests = SelfCheckEntry.shared_prayers.includes(:user).where("self_check_entries.updated_at >= ?", @since.days.ago)
                               .order(updated_at: :desc).limit(300)
+    @connects = SelfCheckEntry.connect_requests.includes(:user).where("self_check_entries.updated_at >= ?", @since.days.ago)
+                              .order(updated_at: :desc).limit(300).select(&:connect_shared?)
   end
 end

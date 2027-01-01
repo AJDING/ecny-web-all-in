@@ -12,6 +12,13 @@
     <div><p class="text-xs text-mute">Check-in days / person</p><p class="text-xl font-extrabold tabular-nums"><%= num sc.avg_daily_per_participant %></p><p class="text-[11px] text-mute">of the last 30</p></div>
   </div>
   <% if sc.enough_for_topics? %>
+    <div class="mt-4 rounded-lg border border-royal/40 bg-royalink/15 p-3">
+      <h4 class="text-xs font-bold tracking-[.15em] text-mute uppercase">Support &amp; connection <span class="normal-case tracking-normal font-normal">· weighted most</span></h4>
+      <p class="text-sm mt-1"><strong class="text-glow text-lg tabular-nums"><%= num sc.supported_share, "%" %></strong> of people checking in said yes to every core support question: someone to go to for help, willing to reach out, a loving community, a spiritual father and mother.</p>
+      <% if sc.openness.any? %>
+        <p class="text-xs text-mute mt-1">Open to: <%= sc.openness.map { |t, n| "#{t} (#{n ? "#{n} people" : "fewer than #{SelfCheckInsights::MIN_GROUP}"})" }.join(" · ") %>. People who asked to be contacted are listed on <%= link_to "Prayer Requests", admin_prayer_requests_path, class: "btn-link text-xs" %>.</p>
+      <% end %>
+    </div>
     <h4 class="text-xs font-bold tracking-[.15em] text-mute uppercase mt-4">Encouragement topics</h4>
     <p class="text-[11px] text-mute">How many people received a next step in each area. Areas with fewer than <%= SelfCheckInsights::MIN_GROUP %> people show as “fewer than <%= SelfCheckInsights::MIN_GROUP %>” so no one can be identified.</p>
     <table class="mt-1 w-full text-xs">

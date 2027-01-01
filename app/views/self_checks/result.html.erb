@@ -34,6 +34,21 @@
     </section>
   <% end %>
 
+  <%# ---- Support: the questions that matter most ---- %>
+  <% if e.core_nudges.any? %>
+    <section class="card mt-6 p-5 md:p-6 border-royal/60">
+      <h2 class="font-extrabold">You don't have to walk alone</h2>
+      <p class="text-sm text-ink/90 mt-1 leading-relaxed">Having people who love you and can help you, and being willing to reach for them, matters more than anything else on this page. If that feels thin right now, that's okay. It's a great place to start.</p>
+      <% if e.connect_shared? %>
+        <p class="text-sm text-glow mt-3">🙏 You asked our team to help you connect (<%= e.open_to.map(&:topic).to_sentence %>). Someone will reach out soon.</p>
+      <% elsif e.open_to.any? %>
+        <p class="text-sm text-mute mt-3">You said you're open to <%= e.open_to.map(&:topic).to_sentence %>. Want help? <%= link_to "Ask our team to reach out", edit_self_check_entry_path(e), class: "btn-link text-sm !text-glow" %> or email <%= mail_to settings[:church_email], class: "btn-link text-sm !text-glow" %>.</p>
+      <% else %>
+        <p class="text-sm text-mute mt-3">Our pastors would love to help you find community or a mentor: <%= mail_to settings[:church_email], class: "btn-link text-sm !text-glow" %>.</p>
+      <% end %>
+    </section>
+  <% end %>
+
   <%# ---- Gentle next steps ---- %>
   <% if nudges.any? %>
     <section class="card mt-6 p-5 md:p-6">

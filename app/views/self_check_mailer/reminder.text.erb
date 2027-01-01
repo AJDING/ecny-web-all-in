@@ -1,6 +1,6 @@
 Hi <%= @user.first_name %>,
 
-<% if @kind == "weekly" %>It's Sunday, a good day to pause. Your weekly Soul Check is 16 quick yes-or-no questions about how you're doing in spirit, mind, heart, body, relationships and purpose. No scores, just a moment to notice and a next step or two.<% else %>Take one minute before the day ends: ten quick yes-or-no questions to notice how today went with God, yourself and others. There's no right or wrong, only a gentle next step.<% end %>
+<% if @kind == "weekly" %>It's Sunday, a good day to pause. Your weekly Soul Check is <%= SelfCheck::WEEKLY.size %> quick yes-or-no questions about how you're doing in spirit, mind, heart, body, relationships and purpose. No scores, just a moment to notice and a next step or two.<% else %>Take two minutes before the day ends: <%= SelfCheck::DAILY.size %> quick yes-or-no questions to notice how today went with God, yourself and others. There's no right or wrong, only a gentle next step.<% end %>
 
 <%= @cta_url %>
 
